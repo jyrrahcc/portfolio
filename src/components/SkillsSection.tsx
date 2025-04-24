@@ -1,4 +1,5 @@
-import { CSharp, Css, Html, Javascript, Typescript, Bootstrap, ReactIcon, Nodejs, Mongodb, Database, Git, Github } from "lucide-react";
+
+import { Code, FileCode, FileJson, Database, Server, GitBranch, Hash, Library } from "lucide-react";
 
 const skills = {
   languages: ["HTML", "CSS", "C#", "C", "C++", "Java", "JavaScript", "TypeScript"],
@@ -36,31 +37,35 @@ const skills = {
 const getIcon = (skill: string) => {
   switch (skill.toLowerCase()) {
     case 'html':
-      return <Html className="mr-2" />;
+      return <FileCode className="mr-2" />;
     case 'css':
-      return <Css className="mr-2" />;
+      return <FileCode className="mr-2" />;
     case 'c#':
-      return <CSharp className="mr-2" />;
+      return <Hash className="mr-2" />;
+    case 'c':
+      return <Hash className="mr-2" />;
+    case 'c++':
+      return <Hash className="mr-2" />;
     case 'javascript':
-      return <Javascript className="mr-2" />;
+      return <FileJson className="mr-2" />;
     case 'typescript':
-      return <Typescript className="mr-2" />;
+      return <Code className="mr-2" />;
     case 'bootstrap':
-      return <Bootstrap className="mr-2" />;
+      return <Library className="mr-2" />;
     case 'react':
-      return <ReactIcon className="mr-2" />;
+      return <Code className="mr-2" />;
     case 'node.js':
-      return <Nodejs className="mr-2" />;
+      return <Server className="mr-2" />;
     case 'mongodb':
-      return <Mongodb className="mr-2" />;
+      return <Database className="mr-2" />;
     case 'mysql':
     case 'mssql':
     case 'postgresql':
       return <Database className="mr-2" />;
     case 'git':
-      return <Git className="mr-2" />;
+      return <GitBranch className="mr-2" />;
     case 'github':
-      return <Github className="mr-2" />;
+      return <GitBranch className="mr-2" />;
     default:
       return null;
   }
