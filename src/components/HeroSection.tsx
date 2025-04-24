@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 const HeroSection = () => {
   const parallaxRef = useRef<HTMLDivElement>(null);
@@ -87,7 +87,7 @@ const HeroSection = () => {
               <Mail size={24} />
             </a>
             <a
-              href="https://linkedin.com"
+              href="https://www.linkedin.com/in/john-yrrah-cabiles-b789312b0"
               target="_blank"
               rel="noopener noreferrer"
               className="p-2 glass-card rounded-full hover:scale-110 transition-transform"

@@ -46,9 +46,6 @@ const Footer = () => {
             <p className="text-muted-foreground text-sm">
               &copy; {new Date().getFullYear()} John Yrrah Cabiles. All rights reserved.
             </p>
-            <p className="text-muted-foreground text-sm mt-4 md:mt-0">
-              Designed & Built with ❤️
-            </p>
           </div>
         </div>
       </div>

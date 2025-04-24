@@ -1,5 +1,5 @@
-import { useRef, useEffect } from "react";
-import { Code, Link, Github } from "lucide-react";
+import { Code, Github, Link } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 const projects = [
   {
@@ -7,8 +7,7 @@ const projects = [
     title: "DLSU-D Alumni Bazaar Corner",
     description: "A Multi-tenant Progressive Web App (PWA) e-commerce platform for DLSU-D Alumni Association using Blazor WASM and ASP.NET Core Web API.",
     url: "https://dlsudabc.me",
-    github: "https://github.com/jyrrahcc",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f",
+    image: "assets/dabc.jpeg",
     technologies: [
       "Blazor WebAssembly", 
       "ASP.NET Core Web API",
@@ -30,8 +29,8 @@ const projects = [
     id: 2,
     title: "PayMongo Unofficial Client for .Net",
     description: "Contributed to an open-source project with over 1,000+ downloads, enhancing its functionality by developing the Refund API.",
-    github: "https://github.com/jyrrahcc",
     image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
+    github: "https://github.com/russkyc/paymongo-sharp",
     technologies: [
       ".NET", 
       "API Development", 
@@ -39,37 +38,33 @@ const projects = [
     ],
     details: [
       "Contributed new Refund API functionality to the library",
-      "Improved documentation and unit test coverage",
       "Collaborated with open source maintainers on implementation standards"
     ]
   },
   {
     id: 3,
     title: "GoGusto Travel Agency",
-    description: "A modern travel agency website showcasing tour packages, destinations, and booking services.",
+    description: "A static travel agency website showcasing tour packages, destinations, and booking services.",
     url: "https://gogusto.netlify.app",
-    github: "https://github.com/jyrrahcc",
-    image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
+    github: "https://github.com/jyrrahcc/GoGusto",
+    image: "assets/gogusto.jpeg",
     technologies: [
       "HTML",
       "CSS",
-      "JavaScript",
+      "JavaScript", 
       "Bootstrap"
     ],
     details: [
       "Designed and developed a responsive travel agency website with modern UI/UX",
-      "Created an intuitive booking system with real-time availability checking",
-      "Built interactive destination maps and travel package comparisons",
-      "Integrated customer review and rating system"
     ]
   },
   {
     id: 4,
     title: "Derive Travel & Tours",
-    description: "A comprehensive travel and tours platform offering customized travel packages, tour bookings, and travel guides.",
+    description: "A comprehensive travel and tours platform offering travel packages and tour bookings",
     url: "https://derivetravelandtours.netlify.app",
-    github: "https://github.com/jyrrahcc",
-    image: "https://images.unsplash.com/photo-1473091534298-04dcbce3278c",
+    github: "https://github.com/jyrrahcc/derive",
+    image: "assets/derive.jpeg",
     technologies: [
       "HTML",
       "CSS",
@@ -77,11 +72,9 @@ const projects = [
       "Bootstrap"
     ],
     details: [
-      "Developed a static travel platform with custom tour package creation",
+      "Developed a static travel agency website with tour package information",
       "Created an intuitive booking interface for travel packages",
-      "Built comprehensive tour package listings and comparisons",
       "Designed responsive and mobile-friendly layouts",
-      "Implemented SEO best practices for better visibility"
     ]
   },
   {
@@ -89,8 +82,8 @@ const projects = [
     title: "Philippine Heat Index Tracker",
     description: "A web application that displays the Philippine heat index using various mapping APIs.",
     url: "https://jyrrahcc.github.io/Capstone_HeatIndexTracker/",
-    github: "https://github.com/jyrrahcc",
-    image: "/lovable-uploads/3655433c-81a5-4843-b983-b2266e9ae4c9.png",
+    github: "https://github.com/jyrrahcc/Capstone_HeatIndexTracker/",
+    image: "assets/heatindex.png",
     technologies: [
       "HTML",
       "CSS",
@@ -131,13 +124,15 @@ const ProjectsSection = () => {
       { threshold: 0.1 }
     );
 
-    if (projectsRef.current) {
-      observer.observe(projectsRef.current);
+    const currentRef = projectsRef.current;
+    
+    if (currentRef) {
+      observer.observe(currentRef);
     }
 
     return () => {
-      if (projectsRef.current) {
-        observer.unobserve(projectsRef.current);
+      if (currentRef) {
+        observer.unobserve(currentRef);
       }
     };
   }, []);
@@ -159,7 +154,7 @@ const ProjectsSection = () => {
                 <img
                   src={project.image}
                   alt={project.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
               <div className="p-8">

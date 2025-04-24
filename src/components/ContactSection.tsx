@@ -1,6 +1,6 @@
 
+import { Mail, MapPin, Phone } from "lucide-react";
 import { useState } from "react";
-import { Mail, Phone, MapPin } from "lucide-react";
 
 const ContactSection = () => {
   const [name, setName] = useState("");
@@ -33,7 +33,7 @@ const ContactSection = () => {
           Get in <span className="text-gradient">Touch</span>
         </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-12 mt-12">
           <div className="animate-fade-in-up" style={{animationDelay: "0.2s"}}>
             <div className="glass-card rounded-xl p-8">
               <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
@@ -103,7 +103,7 @@ const ContactSection = () => {
                     </svg>
                   </a>
                   <a
-                    href="https://linkedin.com"
+                    href="https://www.linkedin.com/in/john-yrrah-cabiles-b789312b0"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 glass rounded-full hover:scale-110 transition-transform"
@@ -128,7 +128,7 @@ const ContactSection = () => {
               </div>
             </div>
           </div>
-
+{/* 
           <div className="animate-fade-in-up" style={{animationDelay: "0.4s"}}>
             <div className="glass-card rounded-xl p-8">
               <h3 className="text-2xl font-bold mb-6">Send Me a Message</h3>
@@ -196,7 +196,7 @@ const ContactSection = () => {
                 )}
               </form>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </section>
