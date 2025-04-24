@@ -1,6 +1,5 @@
-
 import { useEffect, useRef } from "react";
-import { GitHub, Linkedin, Mail } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 
 const HeroSection = () => {
   const parallaxRef = useRef<HTMLDivElement>(null);
@@ -78,7 +77,7 @@ const HeroSection = () => {
               className="p-2 glass-card rounded-full hover:scale-110 transition-transform"
               aria-label="GitHub"
             >
-              <GitHub size={24} />
+              <Github size={24} />
             </a>
             <a
               href="mailto:jyrrahcc@gmail.com"
