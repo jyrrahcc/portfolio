@@ -1,6 +1,7 @@
+import { CSharp, Css, Html, Javascript, Typescript, Bootstrap, ReactIcon, Nodejs, Mongodb, Database, Git, Github } from "lucide-react";
 
 const skills = {
-  languages: ["HTML", "CSS", "C#", "C", "Java", "JavaScript", "TypeScript"],
+  languages: ["HTML", "CSS", "C#", "C", "C++", "Java", "JavaScript", "TypeScript"],
   frameworks: [
     "ASP.NET Core", 
     "Blazor", 
@@ -32,6 +33,39 @@ const skills = {
   ]
 };
 
+const getIcon = (skill: string) => {
+  switch (skill.toLowerCase()) {
+    case 'html':
+      return <Html className="mr-2" />;
+    case 'css':
+      return <Css className="mr-2" />;
+    case 'c#':
+      return <CSharp className="mr-2" />;
+    case 'javascript':
+      return <Javascript className="mr-2" />;
+    case 'typescript':
+      return <Typescript className="mr-2" />;
+    case 'bootstrap':
+      return <Bootstrap className="mr-2" />;
+    case 'react':
+      return <ReactIcon className="mr-2" />;
+    case 'node.js':
+      return <Nodejs className="mr-2" />;
+    case 'mongodb':
+      return <Mongodb className="mr-2" />;
+    case 'mysql':
+    case 'mssql':
+    case 'postgresql':
+      return <Database className="mr-2" />;
+    case 'git':
+      return <Git className="mr-2" />;
+    case 'github':
+      return <Github className="mr-2" />;
+    default:
+      return null;
+  }
+};
+
 const SkillsSection = () => {
   return (
     <section id="skills" className="py-20 bg-background">
@@ -51,9 +85,9 @@ const SkillsSection = () => {
                   {skills.languages.map((skill) => (
                     <span
                       key={skill}
-                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105"
+                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105 flex items-center"
                     >
-                      {skill}
+                      {getIcon(skill)}{skill}
                     </span>
                   ))}
                 </div>
@@ -65,9 +99,9 @@ const SkillsSection = () => {
                   {skills.frameworks.map((skill) => (
                     <span
                       key={skill}
-                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105"
+                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105 flex items-center"
                     >
-                      {skill}
+                      {getIcon(skill)}{skill}
                     </span>
                   ))}
                 </div>
@@ -85,9 +119,9 @@ const SkillsSection = () => {
                   {skills.databases.map((skill) => (
                     <span
                       key={skill}
-                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105"
+                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105 flex items-center"
                     >
-                      {skill}
+                      {getIcon(skill)}{skill}
                     </span>
                   ))}
                 </div>
@@ -99,9 +133,9 @@ const SkillsSection = () => {
                   {skills.webDevelopment.map((skill) => (
                     <span
                       key={skill}
-                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105"
+                      className="px-4 py-2 rounded-full glass text-sm font-medium transition-transform hover:scale-105 flex items-center"
                     >
-                      {skill}
+                      {getIcon(skill)}{skill}
                     </span>
                   ))}
                 </div>

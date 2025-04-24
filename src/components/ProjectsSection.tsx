@@ -1,5 +1,6 @@
+
 import { useRef, useEffect } from "react";
-import { Code, Link, Github, Globe } from "lucide-react";
+import { Code, Link, Github } from "lucide-react";
 
 const projects = [
   {
@@ -8,6 +9,7 @@ const projects = [
     description: "A Multi-tenant Progressive Web App (PWA) e-commerce platform for DLSU-D Alumni Association using Blazor WASM and ASP.NET Core Web API.",
     url: "https://dlsudabc.me",
     github: "https://github.com/jyrrahcc",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f",
     technologies: [
       "Blazor WebAssembly", 
       "ASP.NET Core Web API",
@@ -30,6 +32,7 @@ const projects = [
     title: "PayMongo Unofficial Client for .Net",
     description: "Contributed to an open-source project with over 1,000+ downloads, enhancing its functionality by developing the Refund API.",
     github: "https://github.com/jyrrahcc",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
     technologies: [
       ".NET", 
       "API Development", 
@@ -44,19 +47,18 @@ const projects = [
   {
     id: 3,
     title: "GoGusto Travel Agency",
-    description: "A modern travel agency website showcasing tour packages, destinations, and booking services built with React and TailwindCSS.",
+    description: "A modern travel agency website showcasing tour packages, destinations, and booking services.",
     url: "https://gogusto.netlify.app",
     github: "https://github.com/jyrrahcc",
+    image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
     technologies: [
-      "React",
-      "TailwindCSS",
-      "Framer Motion",
-      "React Router",
-      "Responsive Design"
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Bootstrap"
     ],
     details: [
       "Designed and developed a responsive travel agency website with modern UI/UX",
-      "Implemented smooth page transitions and animations using Framer Motion",
       "Created an intuitive booking system with real-time availability checking",
       "Built interactive destination maps and travel package comparisons",
       "Integrated customer review and rating system"
@@ -68,20 +70,43 @@ const projects = [
     description: "A comprehensive travel and tours platform offering customized travel packages, tour bookings, and travel guides.",
     url: "https://derivetravelandtours.netlify.app",
     github: "https://github.com/jyrrahcc",
+    image: "https://images.unsplash.com/photo-1473091534298-04dcbce3278c",
     technologies: [
-      "React",
-      "Node.js",
-      "Express",
-      "MongoDB",
-      "TailwindCSS",
-      "RESTful API"
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Bootstrap"
     ],
     details: [
-      "Developed a full-stack travel platform with custom tour package creation",
-      "Implemented secure payment processing and booking management system",
-      "Built an admin dashboard for managing tours, bookings, and customer data",
-      "Created dynamic travel itinerary builder with drag-and-drop interface",
-      "Integrated real-time chat support and automated booking notifications"
+      "Developed a static travel platform with custom tour package creation",
+      "Created an intuitive booking interface for travel packages",
+      "Built comprehensive tour package listings and comparisons",
+      "Designed responsive and mobile-friendly layouts",
+      "Implemented SEO best practices for better visibility"
+    ]
+  },
+  {
+    id: 5,
+    title: "Philippine Heat Index Tracker",
+    description: "A web application that displays the Philippine heat index using various mapping APIs.",
+    url: "https://jyrrahcc.github.io/Capstone_HeatIndexTracker/",
+    github: "https://github.com/jyrrahcc",
+    image: "/lovable-uploads/3655433c-81a5-4843-b983-b2266e9ae4c9.png",
+    technologies: [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Bootstrap",
+      "Overpass API",
+      "Leaflet",
+      "OpenWeatherMap API"
+    ],
+    details: [
+      "Developed an interactive heat index tracking system for Philippine municipalities",
+      "Integrated multiple mapping APIs for accurate geographic data",
+      "Implemented real-time weather data fetching using OpenWeatherMap API",
+      "Created user-friendly interface for searching and viewing heat index data",
+      "Built responsive design for mobile and desktop accessibility"
     ]
   }
 ];
