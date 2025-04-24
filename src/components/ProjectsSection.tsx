@@ -1,4 +1,3 @@
-
 import { useRef, useEffect } from "react";
 import { Code, Link, Github } from "lucide-react";
 
@@ -156,6 +155,13 @@ const ProjectsSection = () => {
               key={project.id}
               className="project-card opacity-0 glass-card rounded-xl overflow-hidden shadow-lg transform transition-all"
             >
+              <div className="relative h-64 w-full">
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <div className="p-8">
                 <div className="flex flex-wrap justify-between items-start mb-6">
                   <h3 className="text-2xl font-bold mb-4 flex items-center">
