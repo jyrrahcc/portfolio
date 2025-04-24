@@ -1,6 +1,5 @@
-
 import { useRef, useEffect } from "react";
-import { Code, Link, Github } from "lucide-react";
+import { Code, Link, Github, Globe } from "lucide-react";
 
 const projects = [
   {
@@ -40,6 +39,49 @@ const projects = [
       "Contributed new Refund API functionality to the library",
       "Improved documentation and unit test coverage",
       "Collaborated with open source maintainers on implementation standards"
+    ]
+  },
+  {
+    id: 3,
+    title: "GoGusto Travel Agency",
+    description: "A modern travel agency website showcasing tour packages, destinations, and booking services built with React and TailwindCSS.",
+    url: "https://gogusto.netlify.app",
+    github: "https://github.com/jyrrahcc",
+    technologies: [
+      "React",
+      "TailwindCSS",
+      "Framer Motion",
+      "React Router",
+      "Responsive Design"
+    ],
+    details: [
+      "Designed and developed a responsive travel agency website with modern UI/UX",
+      "Implemented smooth page transitions and animations using Framer Motion",
+      "Created an intuitive booking system with real-time availability checking",
+      "Built interactive destination maps and travel package comparisons",
+      "Integrated customer review and rating system"
+    ]
+  },
+  {
+    id: 4,
+    title: "Derive Travel & Tours",
+    description: "A comprehensive travel and tours platform offering customized travel packages, tour bookings, and travel guides.",
+    url: "https://derivetravelandtours.netlify.app",
+    github: "https://github.com/jyrrahcc",
+    technologies: [
+      "React",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "TailwindCSS",
+      "RESTful API"
+    ],
+    details: [
+      "Developed a full-stack travel platform with custom tour package creation",
+      "Implemented secure payment processing and booking management system",
+      "Built an admin dashboard for managing tours, bookings, and customer data",
+      "Created dynamic travel itinerary builder with drag-and-drop interface",
+      "Integrated real-time chat support and automated booking notifications"
     ]
   }
 ];
