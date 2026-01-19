@@ -14,6 +14,34 @@ const contactSchema = z.object({
 const WEBHOOK_URL = import.meta.env.VITE_CONTACT_WEBHOOK_URL || '';
 const API_KEY = import.meta.env.VITE_CONTACT_API_KEY || '';
 
+const MAX_MESSAGES_PER_DAY = 5;
+const RATE_LIMIT_STORAGE_KEY = 'contact:submissionsByDay';
+
+function getTodayKey() {
+  // Use the user's local day boundary
+  return new Date().toISOString().slice(0, 10);
+}
+
+function readSubmissionCounts(): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    return parsed as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+
+function writeSubmissionCounts(counts: Record<string, number>) {
+  try {
+    window.localStorage.setItem(RATE_LIMIT_STORAGE_KEY, JSON.stringify(counts));
+  } catch {
+    // ignore storage errors (private mode, disabled storage, etc.)
+  }
+}
+
 const Contact = memo(() => {
   const [formData, setFormData] = useState({
     name: '',
@@ -24,6 +52,8 @@ const Contact = memo(() => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<null | 'success' | 'error'>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [rateLimitRemaining, setRateLimitRemaining] = useState<number>(MAX_MESSAGES_PER_DAY);
+  const [rateLimitHit, setRateLimitHit] = useState(false);
   const [windowSize, setWindowSize] = useState(() => ({
     width: typeof window !== 'undefined' ? window.innerWidth : 0,
     height: typeof window !== 'undefined' ? window.innerHeight : 0
@@ -32,6 +62,14 @@ const Contact = memo(() => {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Initialize daily rate limit state
+    const counts = readSubmissionCounts();
+    const today = getTodayKey();
+    const used = Math.max(0, counts[today] ?? 0);
+    const remaining = Math.max(0, MAX_MESSAGES_PER_DAY - used);
+    setRateLimitRemaining(remaining);
+    setRateLimitHit(remaining <= 0);
     
     const handleResize = () => {
       setWindowSize({ width: window.innerWidth, height: window.innerHeight });
@@ -56,6 +94,23 @@ const Contact = memo(() => {
     setErrors({});
     setSubmitStatus(null);
     
+    // Client-side rate limit (best-effort; server-side enforcement still recommended)
+    try {
+      const counts = readSubmissionCounts();
+      const today = getTodayKey();
+      const used = Math.max(0, counts[today] ?? 0);
+      if (used >= MAX_MESSAGES_PER_DAY) {
+        setRateLimitRemaining(0);
+        setRateLimitHit(true);
+        setSubmitStatus('error');
+        return;
+      }
+      setRateLimitRemaining(Math.max(0, MAX_MESSAGES_PER_DAY - used));
+      setRateLimitHit(false);
+    } catch {
+      // ignore
+    }
+
     // Validate form data
     const result = contactSchema.safeParse(formData);
     
@@ -115,6 +170,19 @@ const Contact = memo(() => {
       setIsSubmitting(false);
       setSubmitStatus('success');
       setShowConfetti(true);
+
+      // Increment daily submission count only on success
+      if (typeof window !== 'undefined') {
+        const counts = readSubmissionCounts();
+        const today = getTodayKey();
+        const used = Math.max(0, counts[today] ?? 0);
+        const nextUsed = used + 1;
+        counts[today] = nextUsed;
+        writeSubmissionCounts(counts);
+        const remaining = Math.max(0, MAX_MESSAGES_PER_DAY - nextUsed);
+        setRateLimitRemaining(remaining);
+        setRateLimitHit(remaining <= 0);
+      }
       
       // Reset form
       setFormData({
@@ -310,7 +378,7 @@ const Contact = memo(() => {
               <div>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || rateLimitHit}
                   className="w-full px-6 py-4 rounded-lg bg-gradient-to-r from-accent to-indigo-600 hover:from-accent/90 hover:to-indigo-600/90 text-white font-semibold transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:shadow-glow hover:scale-[1.02] active:scale-[0.98] focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none"
                 >
                   {isSubmitting ? (
@@ -318,12 +386,20 @@ const Contact = memo(() => {
                       <Loader2 className="w-5 h-5 animate-spin" />
                       <span>Sending...</span>
                     </>
+                  ) : rateLimitHit ? (
+                    <span>Daily limit reached</span>
                   ) : (
                     <>
                       <span>Send Message</span>
                     </>
                   )}
                 </button>
+
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {rateLimitHit
+                    ? `You've reached the daily limit (${MAX_MESSAGES_PER_DAY} messages). Please try again tomorrow.`
+                    : `You can send up to ${MAX_MESSAGES_PER_DAY} messages per day. Remaining today: ${rateLimitRemaining}.`}
+                </p>
                 
                 {submitStatus === 'success' && (
                   <div className="mt-4 p-4 rounded-lg bg-green-500/10 border border-green-500/20 flex items-start gap-3 animate-fade-in">
@@ -338,7 +414,9 @@ const Contact = memo(() => {
                 {submitStatus === 'error' && (
                   <div className="mt-4 p-4 rounded-lg bg-destructive/10 border border-destructive/20 animate-fade-in">
                     <p className="text-sm text-destructive">
-                      There was an error sending your message. Please try again or email me directly.
+                      {rateLimitHit
+                        ? `Daily limit reached (${MAX_MESSAGES_PER_DAY} messages). Please try again tomorrow.`
+                        : 'There was an error sending your message. Please try again or email me directly.'}
                     </p>
                   </div>
                 )}
