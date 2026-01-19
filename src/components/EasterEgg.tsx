@@ -435,8 +435,8 @@ const EasterEgg = memo(() => {
   const secretTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const partyTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [windowSize, setWindowSize] = useState(() => ({
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0
+    width: typeof window !== 'undefined' ? window.innerWidth : 1920,
+    height: typeof window !== 'undefined' ? window.innerHeight : 1080
   }));
 
   const handleResize = useCallback(() => {
@@ -448,6 +448,10 @@ const EasterEgg = memo(() => {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Ensure we have correct size on mount (not just initial state)
+    setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+
     window.addEventListener('resize', throttledResize, { passive: true });
     return () => window.removeEventListener('resize', throttledResize);
   }, [throttledResize]);
@@ -505,7 +509,10 @@ const EasterEgg = memo(() => {
           console.log('Built with: React, TypeScript, Tailwind CSS, Framer Motion');
           secretTimeoutRef.current = setTimeout(() => setActiveSecret(null), 4000);
         } else if (command === 'party time') {
+          // Party mode: big confetti + fireworks overlay
           setShowPartyTime(true);
+          setActiveEffect('fireworks');
+          effectTimeoutRef.current = setTimeout(() => setActiveEffect(null), 6000);
           secretTimeoutRef.current = setTimeout(() => setActiveSecret(null), 4000);
           partyTimeoutRef.current = setTimeout(() => {
             setShowPartyTime(false);
@@ -575,37 +582,63 @@ const EasterEgg = memo(() => {
 
   return (
     <>
-      {/* Konami Code Reward */}
-      <AnimatePresence>
-        {showKonamiReward && (
+      {/** Shared safe dimensions for all Confetti instances */}
+      {(() => {
+        const fallbackWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
+        const fallbackHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+        const width = windowSize.width || fallbackWidth;
+        const height = windowSize.height || fallbackHeight;
+
+        // Konami Code Reward
+        return (
           <>
-            <Confetti
-              width={windowSize.width}
-              height={windowSize.height}
-              recycle={false}
-              numberOfPieces={500}
-              gravity={0.3}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.5, y: 50 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.5, y: -50 }}
-              className="fixed inset-0 flex items-center justify-center z-[10000] pointer-events-none"
-            >
-              <div className="glass-premium rounded-3xl p-8 max-w-md text-center shadow-glow">
-                <div className="text-6xl mb-4 animate-bounce">🎮</div>
-                <h2 className="text-3xl font-bold text-gradient mb-2">Konami Code!</h2>
-                <p className="text-muted-foreground">
-                  You discovered the secret! Gaming culture runs deep here.
-                </p>
-                <div className="mt-4 text-sm text-accent font-mono">
-                  ↑ ↑ ↓ ↓ ← → ← → B A
-                </div>
-              </div>
-            </motion.div>
+            <AnimatePresence>
+              {showKonamiReward && (
+                <>
+                  <Confetti
+                    width={width}
+                    height={height}
+                    recycle={false}
+                    numberOfPieces={500}
+                    gravity={0.3}
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.5, y: 50 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.5, y: -50 }}
+                    className="fixed inset-0 flex items-center justify-center z-[10000] pointer-events-none"
+                  >
+                    <div className="glass-premium rounded-3xl p-8 max-w-md text-center shadow-glow">
+                      <div className="text-6xl mb-4 animate-bounce">🎮</div>
+                      <h2 className="text-3xl font-bold text-gradient mb-2">Konami Code!</h2>
+                      <p className="text-muted-foreground">
+                        You discovered the secret! Gaming culture runs deep here.
+                      </p>
+                      <div className="mt-4 text-sm text-accent font-mono">
+                        ↑ ↑ ↓ ↓ ← → ← → B A
+                      </div>
+                    </div>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+
+            {/* Party Time Animation */}
+            <AnimatePresence>
+              {showPartyTime && (
+                <Confetti
+                  width={width}
+                  height={height}
+                  recycle={true}
+                  numberOfPieces={1000}
+                  gravity={0.2}
+                  colors={['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ff7f00', '#9400d3']}
+                />
+              )}
+            </AnimatePresence>
           </>
-        )}
-      </AnimatePresence>
+        );
+      })()}
 
       {/* Secret Command Notification */}
       <AnimatePresence mode="wait">
@@ -636,22 +669,6 @@ const EasterEgg = memo(() => {
         )}
       </AnimatePresence>
 
-      {/* Party Time Animation */}
-      <AnimatePresence>
-        {showPartyTime && (
-          <>
-            <Confetti
-              width={windowSize.width}
-              height={windowSize.height}
-              recycle={true}
-              numberOfPieces={1000}
-              gravity={0.2}
-              colors={['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ff7f00', '#9400d3']}
-            />
-          </>
-        )}
-      </AnimatePresence>
-
       {/* Animation Effects */}
       <AnimatePresence>
         {activeEffect === 'matrix' && <MatrixRain />}
@@ -663,12 +680,10 @@ const EasterEgg = memo(() => {
         {activeEffect === 'hack' && <HackerTerminal />}
       </AnimatePresence>
 
-      {/* Secret Command Hint (visible only in dev mode) */}
-      {IS_DEV && (
-        <div className="fixed bottom-4 left-4 text-xs text-muted-foreground opacity-50 font-mono">
-          Try: "developer mode", "party time", "matrix", "rainbow", "glitch", "neon", "space", "fireworks", "hack" + Enter
-        </div>
-      )}
+      {/* Secret Command Hint (always visible) */}
+      <div className="fixed bottom-4 left-4 text-xs text-muted-foreground opacity-70 font-mono glass-premium rounded px-3 py-2 shadow-sm">
+        Try typing: "developer mode", "party time", "matrix", "rainbow", "glitch", "neon", "space", "fireworks", "hack" + Enter
+      </div>
     </>
   );
 });

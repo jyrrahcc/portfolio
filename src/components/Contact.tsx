@@ -1,15 +1,18 @@
-import { useState, useEffect, memo, useCallback } from 'react';
+import { useState, useEffect, memo, useCallback, useRef } from 'react';
 import { z } from 'zod';
 import { CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import Confetti from 'react-confetti';
 import ParallaxWrapper from './ParallaxWrapper';
-import { useThrottle } from '@/hooks/useThrottle';
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name must be less than 100 characters'),
   email: z.string().trim().email('Please enter a valid email address').max(255, 'Email must be less than 255 characters'),
   message: z.string().trim().min(10, 'Message must be at least 10 characters').max(1000, 'Message must be less than 1000 characters')
 });
+
+// Get environment variables with fallbacks
+const WEBHOOK_URL = import.meta.env.VITE_CONTACT_WEBHOOK_URL || '';
+const API_KEY = import.meta.env.VITE_CONTACT_API_KEY || '';
 
 const Contact = memo(() => {
   const [formData, setFormData] = useState({
@@ -25,6 +28,7 @@ const Contact = memo(() => {
     width: typeof window !== 'undefined' ? window.innerWidth : 0,
     height: typeof window !== 'undefined' ? window.innerHeight : 0
   }));
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -47,9 +51,10 @@ const Contact = memo(() => {
     }
   }, [errors]);
 
-  const handleSubmit = useCallback((e: React.FormEvent) => {
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+    setSubmitStatus(null);
     
     // Validate form data
     const result = contactSchema.safeParse(formData);
@@ -65,10 +70,48 @@ const Contact = memo(() => {
       return;
     }
     
+    // Check if webhook URL is configured
+    if (!WEBHOOK_URL) {
+      console.error('Contact webhook URL is not configured');
+      setSubmitStatus('error');
+      return;
+    }
+    
+    // Cancel any ongoing request
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    
+    // Create new abort controller for this request
+    abortControllerRef.current = new AbortController();
     setIsSubmitting(true);
     
-    // Simulate form submission
-    setTimeout(() => {
+    try {
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api': API_KEY,
+        },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          message: formData.message.trim(),
+          timestamp: new Date().toISOString(),
+        }),
+        signal: abortControllerRef.current.signal,
+      });
+      
+      // Check if request was aborted
+      if (abortControllerRef.current.signal.aborted) {
+        return;
+      }
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      // Success
       setIsSubmitting(false);
       setSubmitStatus('success');
       setShowConfetti(true);
@@ -85,8 +128,29 @@ const Contact = memo(() => {
         setShowConfetti(false);
         setSubmitStatus(null);
       }, 5000);
-    }, 1500);
+      
+    } catch (error) {
+      // Don't set error state if request was aborted
+      if (error instanceof Error && error.name === 'AbortError') {
+        return;
+      }
+      
+      console.error('Error submitting contact form:', error);
+      setIsSubmitting(false);
+      setSubmitStatus('error');
+    } finally {
+      abortControllerRef.current = null;
+    }
   }, [formData]);
+  
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, []);
 
   return (
     <section id="contact" className="section-padding relative overflow-hidden section-divider">
@@ -173,7 +237,8 @@ const Contact = memo(() => {
                   required
                   value={formData.name}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg border bg-background/50 backdrop-blur-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none transition-all ${
+                  disabled={isSubmitting}
+                  className={`w-full px-4 py-3 rounded-lg border bg-background/50 backdrop-blur-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                     errors.name ? 'border-destructive focus:border-destructive' : 'border-border focus:border-accent'
                   }`}
                   placeholder="John Doe"
@@ -198,7 +263,8 @@ const Contact = memo(() => {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg border bg-background/50 backdrop-blur-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none transition-all ${
+                  disabled={isSubmitting}
+                  className={`w-full px-4 py-3 rounded-lg border bg-background/50 backdrop-blur-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                     errors.email ? 'border-destructive focus:border-destructive' : 'border-border focus:border-accent'
                   }`}
                   placeholder="john.doe@example.com"
@@ -222,8 +288,9 @@ const Contact = memo(() => {
                   required
                   value={formData.message}
                   onChange={handleChange}
+                  disabled={isSubmitting}
                   rows={6}
-                  className={`w-full px-4 py-3 rounded-lg border bg-background/50 backdrop-blur-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none transition-all resize-none ${
+                  className={`w-full px-4 py-3 rounded-lg border bg-background/50 backdrop-blur-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed ${
                     errors.message ? 'border-destructive focus:border-destructive' : 'border-border focus:border-accent'
                   }`}
                   placeholder="Tell me about your project, collaboration opportunity, or any questions you have..."
