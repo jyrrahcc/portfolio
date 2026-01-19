@@ -421,6 +421,9 @@ const HackerTerminal = memo(() => {
 });
 HackerTerminal.displayName = 'HackerTerminal';
 
+// Use Vite's env flag instead of process.env to avoid runtime errors in production
+const IS_DEV = import.meta.env.DEV;
+
 const EasterEgg = memo(() => {
   const [konamiProgress, setKonamiProgress] = useState(0);
   const [showKonamiReward, setShowKonamiReward] = useState(false);
@@ -661,7 +664,7 @@ const EasterEgg = memo(() => {
       </AnimatePresence>
 
       {/* Secret Command Hint (visible only in dev mode) */}
-      {process.env.NODE_ENV === 'development' && (
+      {IS_DEV && (
         <div className="fixed bottom-4 left-4 text-xs text-muted-foreground opacity-50 font-mono">
           Try: "developer mode", "party time", "matrix", "rainbow", "glitch", "neon", "space", "fireworks", "hack" + Enter
         </div>
