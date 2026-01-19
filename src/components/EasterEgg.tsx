@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, memo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Confetti from 'react-confetti';
+import { useLocation } from 'react-router-dom';
 import { Sparkles, Code, Zap, Palette, Monitor, Eye, Rocket, Star, Flame, Code2 } from 'lucide-react';
 import { useThrottle } from '@/hooks/useThrottle';
 
@@ -425,6 +426,7 @@ HackerTerminal.displayName = 'HackerTerminal';
 const IS_DEV = import.meta.env.DEV;
 
 const EasterEgg = memo(() => {
+  const location = useLocation();
   const [konamiProgress, setKonamiProgress] = useState(0);
   const [showKonamiReward, setShowKonamiReward] = useState(false);
   const [secretCommand, setSecretCommand] = useState('');
@@ -438,6 +440,18 @@ const EasterEgg = memo(() => {
     width: typeof window !== 'undefined' ? window.innerWidth : 1920,
     height: typeof window !== 'undefined' ? window.innerHeight : 1080
   }));
+
+  // Check if we're on root path and automatically add easter=1 to URL
+  useEffect(() => {
+    if (location.pathname === '/' && typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (!urlParams.has('easter')) {
+        urlParams.set('easter', '1');
+        const newUrl = `${window.location.pathname}?${urlParams.toString()}${window.location.hash}`;
+        window.history.replaceState({}, '', newUrl);
+      }
+    }
+  }, [location.pathname]);
 
   const handleResize = useCallback(() => {
     setWindowSize({ width: window.innerWidth, height: window.innerHeight });
@@ -680,10 +694,13 @@ const EasterEgg = memo(() => {
         {activeEffect === 'hack' && <HackerTerminal />}
       </AnimatePresence>
 
-      {/* Secret Command Hint (always visible) */}
-      <div className="fixed bottom-4 left-4 text-xs text-muted-foreground opacity-70 font-mono glass-premium rounded px-3 py-2 shadow-sm">
-        Try typing: "developer mode", "party time", "matrix", "rainbow", "glitch", "neon", "space", "fireworks", "hack" + Enter
-      </div>
+      {/* Secret Command Hint (visible on root path or when easter=1 is in URL) */}
+      {(location.pathname === '/' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('easter') === '1')) && (
+        <div className="fixed bottom-4 left-4 text-xs text-muted-foreground opacity-70 font-mono glass-premium rounded px-3 py-2 shadow-sm space-y-1">
+          <div>Try typing: "developer mode", "party time", "matrix", "rainbow", "glitch", "neon", "space", "fireworks", "hack" + Enter</div>
+          <div className="text-[11px] opacity-80">Press Esc anytime to stop/clear the animations.</div>
+        </div>
+      )}
     </>
   );
 });

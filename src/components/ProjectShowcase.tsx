@@ -115,8 +115,8 @@ const ProjectCard = memo(({ project, index }: ProjectCardProps) => {
               )}
             </div>
 
-            {/* Action Links */}
-            <div className="flex gap-3 mt-auto pt-4 border-t border-border/50">
+            {/* Action Links (only live site button) */}
+            <div className="flex mt-auto pt-4 border-t border-border/50">
               <a 
                 href={project.link}
                 target="_blank" 
@@ -125,15 +125,6 @@ const ProjectCard = memo(({ project, index }: ProjectCardProps) => {
               >
                 <ExternalLink className="w-4 h-4" />
                 View Live
-              </a>
-              <a 
-                href={project.github}
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-lg border-2 border-border hover:border-accent hover:bg-accent/10 transition-all duration-300 font-medium text-sm hover:scale-[1.02] flex items-center justify-center gap-2"
-              >
-                <Github className="w-4 h-4" />
-                Code
               </a>
             </div>
           </div>
