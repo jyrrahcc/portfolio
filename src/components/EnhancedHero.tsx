@@ -105,7 +105,7 @@ const EnhancedHero = memo(() => {
               Get In Touch
             </a>
             <a 
-              href="/resume.pdf" 
+              href="/Latest_Resume.pdf" 
               download
               className="group px-8 py-3 rounded-full border-2 border-accent text-accent hover:bg-accent hover:text-white transition-all duration-300 font-semibold hover:scale-105 flex items-center gap-2"
             >
