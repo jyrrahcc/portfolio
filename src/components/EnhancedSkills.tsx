@@ -3,6 +3,8 @@ import { cn } from '@/lib/utils';
 import ScrollReveal from './ScrollReveal';
 import SkillNetwork from './SkillNetwork';
 import { Code2, Database, Globe, Server, Wrench, Brain, Network } from 'lucide-react';
+import ChapterHeader from './ChapterHeader';
+import { useMotionSystem } from '@/contexts/MotionSystemContext';
 
 const skillCategories = [
   {
@@ -139,6 +141,7 @@ SkillBar.displayName = 'SkillBar';
 const EnhancedSkills = memo(() => {
   const [activeView, setActiveView] = useState<'network' | 'categories'>('network');
   const [activeCategory, setActiveCategory] = useState(skillCategories[0].id);
+  const { motionProfile } = useMotionSystem();
   const activeSkills = skillCategories.find(cat => cat.id === activeCategory);
 
   const handleViewChange = useCallback((view: 'network' | 'categories') => {
@@ -158,14 +161,11 @@ const EnhancedSkills = memo(() => {
       
       <div className="container mx-auto px-4 relative z-10">
         <ScrollReveal>
-          <div className="text-center mb-12">
-            <h2 className="section-title">
-              Technical <span className="text-gradient">Expertise</span>
-            </h2>
-            <p className="section-subtitle mx-auto">
-              A comprehensive overview of my technical skills and professional experience
-            </p>
-          </div>
+          <ChapterHeader
+            chapterId="skills"
+            title="Technical Expertise"
+            subtitle="A comprehensive overview of my technical skills and professional experience"
+          />
         </ScrollReveal>
 
         {/* View Toggle */}
@@ -277,8 +277,8 @@ const EnhancedSkills = memo(() => {
                     <div className="text-sm text-muted-foreground">Projects</div>
                   </div>
                   <div className="text-center glass-card rounded-xl p-6">
-                    <div className="text-2xl font-bold text-accent mb-1">3.86</div>
-                    <div className="text-sm text-muted-foreground">GPA</div>
+                    <div className="text-2xl font-bold text-accent mb-1">8</div>
+                    <div className="text-sm text-muted-foreground">Dean&apos;s List Terms</div>
                   </div>
                 </div>
               </ScrollReveal>
@@ -287,6 +287,11 @@ const EnhancedSkills = memo(() => {
             </>
           )}
         </div>
+        {!motionProfile.features.enableAmbientEffects && (
+          <p className="text-center text-xs uppercase tracking-[0.16em] text-accent/80 mt-8">
+            Optimized skills visualization mode enabled
+          </p>
+        )}
       </div>
     </section>
   );

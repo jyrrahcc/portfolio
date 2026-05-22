@@ -11,6 +11,12 @@ export interface Project {
   image: string;
   color: string;
   stats: Record<string, string>;
+  projectSnapshot: {
+    role: string;
+    duration: string;
+    team: string;
+    impact: string;
+  };
 }
 
 export const PROJECTS: Project[] = [
@@ -26,7 +32,13 @@ export const PROJECTS: Project[] = [
     github: 'https://github.com/jyrrahcc',
     image: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=800&q=80',
     color: 'from-blue-500 to-purple-600',
-    stats: { users: '500+', revenue: '$10K+', uptime: '99.9%' }
+    stats: { users: '500+', revenue: '$10K+', uptime: '99.9%' },
+    projectSnapshot: {
+      role: 'Lead Full Stack Developer',
+      duration: '8 months',
+      team: '4 engineers',
+      impact: 'Enabled alumni storefront launch with secure payments.',
+    }
   },
   {
     id: 2,
@@ -40,7 +52,13 @@ export const PROJECTS: Project[] = [
     github: 'https://github.com/jyrrahcc',
     image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80',
     color: 'from-green-500 to-teal-600',
-    stats: { bookings: '200+', destinations: '50+', rating: '4.8/5' }
+    stats: { bookings: '200+', destinations: '50+', rating: '4.8/5' },
+    projectSnapshot: {
+      role: 'Full Stack Developer',
+      duration: '4 months',
+      team: '3 engineers',
+      impact: 'Improved booking flow and destination discovery experience.',
+    }
   },
   {
     id: 3,
@@ -50,11 +68,17 @@ export const PROJECTS: Project[] = [
     longDescription: 'An advanced tour management system with sophisticated booking workflows, customer relationship management, automated email notifications, and detailed analytics for business insights.',
     technologies: ['Next.js', 'TypeScript', 'TailwindCSS', 'Prisma', 'PostgreSQL', 'NextAuth'],
     featured: false,
-    link: 'https://derivetravelandtours.netlify.com',
+    link: 'https://derivetravelandtours.netlify.app/',
     github: 'https://github.com/jyrrahcc',
     image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80',
     color: 'from-orange-500 to-red-600',
-    stats: { tours: '100+', customers: '300+', satisfaction: '4.9/5' }
+    stats: { tours: '100+', customers: '300+', satisfaction: '4.9/5' },
+    projectSnapshot: {
+      role: 'Full Stack Developer',
+      duration: '5 months',
+      team: '2 engineers',
+      impact: 'Delivered scalable booking and customer lifecycle tooling.',
+    }
   },
   {
     id: 4,
@@ -68,7 +92,13 @@ export const PROJECTS: Project[] = [
     github: '#',
     image: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=800&q=80',
     color: 'from-yellow-500 to-orange-600',
-    stats: { transactions: '10K+', uptime: '99.9%', security: 'Enterprise' }
+    stats: { transactions: '10K+', uptime: '99.9%', security: 'Enterprise' },
+    projectSnapshot: {
+      role: 'Backend Contributor',
+      duration: '6 months',
+      team: '6 engineers',
+      impact: 'Shipped reliable transaction pipelines for high-volume wallet flows.',
+    }
   },
   {
     id: 5,
@@ -82,6 +112,12 @@ export const PROJECTS: Project[] = [
     github: '#',
     image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
     color: 'from-indigo-500 to-purple-600',
-    stats: { users: '50+', workflows: '20+', efficiency: '+40%' }
+    stats: { users: '50+', workflows: '20+', efficiency: '+40%' },
+    projectSnapshot: {
+      role: 'Full Stack Developer',
+      duration: '7 months',
+      team: '5 engineers',
+      impact: 'Automated internal workflows and improved ops efficiency by 40%.',
+    }
   }
 ];

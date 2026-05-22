@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import Confetti from 'react-confetti';
 import ParallaxWrapper from './ParallaxWrapper';
+import ChapterHeader from './ChapterHeader';
+import QuickActionsPanel from './QuickActionsPanel';
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name must be less than 100 characters'),
@@ -238,11 +240,13 @@ const Contact = memo(() => {
       
       <div className="container mx-auto px-4">
         <ParallaxWrapper>
-          <h2 className="section-title">Get in <span className="text-gradient">Touch</span></h2>
-          <p className="section-subtitle mx-auto text-center">
-            Have a question or want to work together? Feel free to reach out!
-          </p>
+          <ChapterHeader
+            chapterId="contact"
+            title="Get in Touch"
+            subtitle="Have a question or want to work together? Feel free to reach out!"
+          />
         </ParallaxWrapper>
+        <QuickActionsPanel />
 
         <div className="mt-12 grid md:grid-cols-2 gap-12 items-start">
           <ParallaxWrapper speed={0.3} className="glass-card rounded-2xl p-6 md:p-8">

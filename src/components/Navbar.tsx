@@ -4,13 +4,14 @@ import { cn } from '@/lib/utils';
 import InteractiveLogo from './InteractiveLogo';
 import { useLenis } from '@/hooks/useLenis';
 import { useThrottle } from '@/hooks/useThrottle';
+import { NARRATIVE_CHAPTERS } from '@/constants/immersive-narrative';
 
 const navItems = [
   { name: 'Home', href: '#home', id: 'home' },
   { name: 'About', href: '#about', id: 'about' },
+  { name: 'Projects', href: '#projects', id: 'projects' },
   { name: 'Experience', href: '#experience', id: 'experience' },
   { name: 'Skills', href: '#skills', id: 'skills' },
-  { name: 'Projects', href: '#projects', id: 'projects' },
   // { name: 'Achievements', href: '#achievements', id: 'achievements' },
   { name: 'Contact', href: '#contact', id: 'contact' },
 ] as const;
@@ -30,6 +31,14 @@ export const Navbar = memo(() => {
     }
     return 'light';
   });
+  const activeChapterIndex = useMemo(() => {
+    const idx = NARRATIVE_CHAPTERS.findIndex((chapter) => chapter.id === activeSection);
+    return idx >= 0 ? idx : 0;
+  }, [activeSection]);
+  const chapterProgress = useMemo(() => {
+    if (NARRATIVE_CHAPTERS.length <= 1) return 0;
+    return (activeChapterIndex / (NARRATIVE_CHAPTERS.length - 1)) * 100;
+  }, [activeChapterIndex]);
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -183,6 +192,12 @@ export const Navbar = memo(() => {
             </div>
           </div>
         )}
+      </div>
+      <div className="h-[2px] w-full bg-transparent">
+        <div
+          className="h-full bg-gradient-to-r from-accent to-indigo-500 transition-all duration-300"
+          style={{ width: `${chapterProgress}%` }}
+        />
       </div>
     </header>
   );

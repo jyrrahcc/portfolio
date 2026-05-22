@@ -30,10 +30,18 @@ export default defineConfig(({ mode }) => ({
             '@radix-ui/react-tooltip',
           ],
           'animation-vendor': ['framer-motion'],
+          'three-vendor': ['three', '@react-three/fiber'],
           'utils-vendor': ['lenis', 'zod', 'clsx', 'tailwind-merge'],
         },
       },
     },
     chunkSizeWarningLimit: 600,
+  },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: "./src/test/setup.ts",
+    pool: "threads",
+    maxWorkers: 1,
   },
 }));

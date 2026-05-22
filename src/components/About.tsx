@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import ParallaxWrapper from './ParallaxWrapper';
+import ChapterHeader from './ChapterHeader';
 
 const About = memo(() => {
   return (
@@ -10,10 +11,11 @@ const About = memo(() => {
 
       <div className="container mx-auto px-4">
         <ParallaxWrapper>
-          <h2 className="section-title">About <span className="text-gradient">Me</span></h2>
-          <p className="section-subtitle mx-auto text-center">
-            Summa Cum Laude graduate and Junior Full Stack Developer passionate about building innovative solutions
-          </p>
+          <ChapterHeader
+            chapterId="about"
+            title="About Me"
+            subtitle="Full stack developer focused on building useful, reliable solutions"
+          />
         </ParallaxWrapper>
 
         <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-start mt-12 lg:mt-16">
@@ -22,12 +24,12 @@ const About = memo(() => {
               <div>
                 <h3 className="text-xl font-heading font-semibold mb-4 text-accent">About Me</h3>
                 <p className="text-base md:text-lg leading-relaxed text-muted-foreground">
-                  I'm a <span className="font-semibold text-foreground">Summa Cum Laude graduate</span> with a 3.86 GPA, currently working as a Junior Full Stack Developer at Dowinn Group. My academic journey was marked by consistent excellence, achieving Dean's Lister status for all semesters and graduating at the top of my class.
+                  I'm a software developer focused on building practical, high-impact digital solutions. I value continuous learning and collaboration, and I aim to create work that is both helpful to users and maintainable for teams.
                 </p>
               </div>
               <div>
                 <p className="text-base md:text-lg leading-relaxed text-muted-foreground">
-                  I'm passionate about developing <span className="font-semibold text-foreground">scalable and maintainable</span> software solutions using modern technologies. Currently, I'm continuously developing an HR Management System using React, Vite, and NestJS, while also contributing to enterprise-level projects including custodial crypto wallet systems and internal admin platforms.
+                  I'm passionate about developing <span className="font-semibold text-foreground">scalable and maintainable</span> software solutions using modern technologies. I developed an HR Management System using React, Vite, and NestJS, while also contributing to enterprise-level projects including custodial crypto wallet systems and internal admin platforms.
                 </p>
               </div>
               <div>
@@ -48,13 +50,9 @@ const About = memo(() => {
                   <div>
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-2">
                       <h4 className="font-semibold text-foreground">De La Salle University - Dasmariñas</h4>
-                      <span className="text-sm text-muted-foreground font-medium">2022 - 2025</span>
                     </div>
                     <p className="text-accent font-medium mb-2">BS Information Technology - Major in Web Development</p>
                     <div className="space-y-1">
-                      <p className="text-sm text-foreground">
-                        <span className="font-semibold">GPA:</span> 3.86/4.00
-                      </p>
                       <p className="text-sm text-muted-foreground">Summa Cum Laude • Dean's Lister for all semesters</p>
                     </div>
                   </div>

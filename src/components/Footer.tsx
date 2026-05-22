@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { Github, Mail, Phone, Linkedin, MapPin } from 'lucide-react';
+import QuickActionsPanel from './QuickActionsPanel';
 
 const Footer = memo(() => {
   const currentYear = new Date().getFullYear();
@@ -11,6 +12,18 @@ const Footer = memo(() => {
       <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-purple-500/5 rounded-full filter blur-3xl -z-10" />
       
       <div className="container mx-auto px-4 py-16 md:py-20">
+        <div className="mb-10">
+          <p className="text-xs uppercase tracking-[0.18em] text-accent text-center mb-3">
+            Conversion Endcap
+          </p>
+          <h3 className="text-center text-2xl md:text-3xl font-heading font-bold mb-3">
+            Ready to move forward?
+          </h3>
+          <p className="text-center text-muted-foreground max-w-2xl mx-auto mb-6">
+            Next steps: explore projects, connect, and start a conversation.
+          </p>
+          <QuickActionsPanel />
+        </div>
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-12">
           {/* Brand Section */}

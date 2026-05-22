@@ -71,6 +71,17 @@ const SECRET_COMMANDS = {
   },
 } as const;
 
+const HACKER_TERMINAL_COMMANDS = [
+  '> Initializing hack sequence...',
+  '> Accessing mainframe...',
+  '> Bypassing security protocols...',
+  '> Injecting payload...',
+  '> SYSTEM COMPROMISED',
+  '> Loading exploit modules...',
+  '> Establishing backdoor...',
+  '> Root access granted',
+] as const;
+
 // Matrix Code Rain Animation Component
 const MatrixRain = memo(() => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -367,22 +378,11 @@ const HackerTerminal = memo(() => {
   const [lines, setLines] = useState<string[]>([]);
   const terminalRef = useRef<HTMLDivElement>(null);
 
-  const commands = [
-    '> Initializing hack sequence...',
-    '> Accessing mainframe...',
-    '> Bypassing security protocols...',
-    '> Injecting payload...',
-    '> SYSTEM COMPROMISED',
-    '> Loading exploit modules...',
-    '> Establishing backdoor...',
-    '> Root access granted',
-  ];
-
   useEffect(() => {
     let currentLine = 0;
     const interval = setInterval(() => {
-      if (currentLine < commands.length) {
-        setLines((prev) => [...prev, commands[currentLine]]);
+      if (currentLine < HACKER_TERMINAL_COMMANDS.length) {
+        setLines((prev) => [...prev, HACKER_TERMINAL_COMMANDS[currentLine]]);
         currentLine++;
       } else {
         setLines([]);

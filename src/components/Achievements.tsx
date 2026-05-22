@@ -12,7 +12,7 @@ const achievements = [
     subtitle: 'DLSU-D CCSIT 2024',
     description: 'Graduated with highest honors in Computer Science',
     color: 'from-yellow-500 to-orange-500',
-    stats: '4.0 GPA'
+    stats: 'Highest Honors'
   },
   {
     id: 2,

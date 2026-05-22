@@ -17,7 +17,9 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import CustomCursor from "@/components/CustomCursor";
 import EasterEgg from "@/components/EasterEgg";
 import SoundEffects from "@/components/SoundEffects";
+import { useMotionSystem } from "@/contexts/MotionSystemContext";
 const Index = () => {
+  const { motionProfile } = useMotionSystem();
   
   useEffect(() => {
     // Welcome toast
@@ -41,8 +43,8 @@ const Index = () => {
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <CustomCursor />
-        <EasterEgg />
+        {motionProfile.features.enableAmbientEffects && <CustomCursor />}
+        {motionProfile.features.enableAmbientEffects && <EasterEgg />}
         <ScrollProgress />
         <Navbar />
         <main id="main-content">
@@ -57,7 +59,7 @@ const Index = () => {
         </main>
         <Footer />
         <BackToTop />
-        <SoundEffects />
+        {motionProfile.features.enableSoundFx && <SoundEffects />}
       </div>
     </ErrorBoundary>
   );

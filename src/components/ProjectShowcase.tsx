@@ -1,271 +1,100 @@
-import { useRef, useEffect, useState, useMemo, memo, useCallback } from 'react';
-import { ExternalLink, Github, Star, Search, Filter } from 'lucide-react';
-import ScrollReveal from './ScrollReveal';
-import OptimizedImage from './OptimizedImage';
-import { PROJECTS, type Project } from '@/constants/projects';
-import { ANIMATION_DELAYS, SCROLL_THRESHOLDS } from '@/constants/animations';
-
-interface ProjectCardProps {
-  project: Project;
-  index: number;
-}
-
-const ProjectCard = memo(({ project, index }: ProjectCardProps) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const currentCard = cardRef.current;
-    if (!currentCard) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('animate-fade-in');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: SCROLL_THRESHOLDS.VIEWPORT_ENTRY }
-    );
-
-    observer.observe(currentCard);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <ScrollReveal delay={index * ANIMATION_DELAYS.SHORT}>
-      <article 
-        ref={cardRef}
-        className="relative group h-full"
-        aria-label={`${project.title} project`}
-      >
-        {/* Main Card */}
-        <div className="glass-premium rounded-3xl overflow-hidden h-full flex flex-col hover:shadow-colored transition-all duration-500 hover:-translate-y-2">
-          {/* Background Image with Overlay */}
-          <div className="relative h-56 overflow-hidden flex-shrink-0">
-            <OptimizedImage
-              src={project.image}
-              alt={`${project.title} - ${project.subtitle}`}
-              className="w-full h-full transition-transform duration-700 group-hover:scale-110"
-              width={800}
-              height={224}
-            />
-            <div className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-80 mix-blend-multiply`} aria-hidden="true" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden="true" />
-            
-            {/* Featured Badge */}
-            {project.featured && (
-              <div className="absolute top-4 left-4 flex items-center gap-1 px-3 py-1.5 rounded-full bg-accent text-white text-xs font-semibold backdrop-blur-sm shadow-lg animate-fade-in">
-                <Star className="w-3 h-3 fill-current" />
-                Featured
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
-              <a 
-                href={project.link} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-white/20 backdrop-blur-md hover:bg-accent hover:scale-110 transition-all duration-300 shadow-lg"
-                aria-label={`Visit ${project.title}`}
-              >
-                <ExternalLink className="w-4 h-4 text-white" />
-              </a>
-              <a 
-                href={project.github}
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-white/20 backdrop-blur-md hover:bg-white/30 hover:scale-110 transition-all duration-300 shadow-lg"
-                aria-label={`View ${project.title} source`}
-              >
-                <Github className="w-4 h-4 text-white" />
-              </a>
-            </div>
-          </div>
-
-          {/* Content */}
-          <div className="p-6 flex flex-col flex-grow">
-            <div className="flex flex-col gap-2 mb-4">
-              <h3 className="text-xl font-bold font-heading text-foreground group-hover:text-accent transition-colors duration-300">
-                {project.title}
-              </h3>
-              <p className="text-accent text-sm font-medium">{project.subtitle}</p>
-              <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">
-                {project.description}
-              </p>
-            </div>
-
-            {/* Technologies */}
-            <div className="flex flex-wrap gap-2 mb-4">
-              {project.technologies.slice(0, 4).map((tech, techIndex) => (
-                <span 
-                  key={tech} 
-                  className="tech-tag"
-                  style={{ animationDelay: `${techIndex * 0.1}s` }}
-                >
-                  {tech}
-                </span>
-              ))}
-              {project.technologies.length > 4 && (
-                <span className="tech-tag opacity-70">
-                  +{project.technologies.length - 4} more
-                </span>
-              )}
-            </div>
-
-            {/* Action Links (only live site button) */}
-            <div className="flex mt-auto pt-4 border-t border-border/50">
-              <a 
-                href={project.link}
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex-1 px-4 py-2.5 rounded-lg bg-accent hover:bg-accent/90 text-white transition-all duration-300 font-medium text-sm text-center hover:shadow-lg hover:scale-[1.02] flex items-center justify-center gap-2"
-              >
-                <ExternalLink className="w-4 h-4" />
-                View Live
-              </a>
-            </div>
-          </div>
-        </div>
-      </article>
-    </ScrollReveal>
-  );
-});
-
-ProjectCard.displayName = 'ProjectCard';
+import { memo } from 'react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { PROJECTS } from '@/constants/projects';
+import ChapterHeader from './ChapterHeader';
 
 const ProjectShowcase = memo(() => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTech, setSelectedTech] = useState<string>('All');
-
-  // Memoize unique technologies to avoid recalculation
-  const allTechnologies = useMemo(
-    () => ['All', ...Array.from(new Set(PROJECTS.flatMap(p => p.technologies)))],
-    []
-  );
-
-  // Memoize filtered projects
-  const filteredProjects = useMemo(() => {
-    return PROJECTS.filter(project => {
-      const matchesSearch = 
-        project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.description.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesTech = selectedTech === 'All' || project.technologies.includes(selectedTech);
-      return matchesSearch && matchesTech;
-    });
-  }, [searchTerm, selectedTech]);
-
-  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-  }, []);
-
-  const handleTechChange = useCallback((tech: string) => {
-    setSelectedTech(tech);
-  }, []);
-
-  const handleClearFilters = useCallback(() => {
-    setSearchTerm('');
-    setSelectedTech('All');
-  }, []);
-
   return (
-    <section id="projects" className="section-padding relative overflow-hidden section-divider">
-      {/* Background Effects */}
-      <div className="absolute inset-0 gradient-mesh-bg opacity-30" />
-      <div className="absolute top-1/4 -left-32 w-64 h-64 bg-accent/20 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute bottom-1/4 -right-32 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-      
+    <section id="projects" className="relative overflow-hidden section-padding section-divider">
+      <div className="absolute inset-0 gradient-mesh-bg opacity-20 pointer-events-none" />
+      <div className="absolute -top-24 left-1/4 w-80 h-80 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-16 right-1/4 w-72 h-72 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
+
       <div className="container mx-auto px-4 relative z-10">
-        <ScrollReveal>
-          <div className="text-center mb-12">
-            <h2 className="section-title">
-              Featured <span className="text-gradient">Projects</span>
-            </h2>
-            <p className="section-subtitle mx-auto">
-              A showcase of my recent work and technical contributions to real-world applications
-            </p>
-          </div>
-        </ScrollReveal>
+        <ChapterHeader
+          chapterId="projects"
+          title="Project Showcase"
+          subtitle="An immersive bento gallery of systems, products, and real-world impact."
+        />
 
-        {/* Search and Filter */}
-        <ScrollReveal delay={200}>
-          <div className="max-w-4xl mx-auto mb-12">
-            {/* Search Bar */}
-            <div className="relative mb-6">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search projects..."
-                value={searchTerm}
-                onChange={handleSearchChange}
-                className="w-full pl-12 pr-4 py-3 rounded-xl glass-premium focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none transition-all"
-                aria-label="Search projects"
-              />
-            </div>
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-6 auto-rows-[minmax(240px,auto)] md:auto-rows-[minmax(230px,auto)] gap-4 md:gap-6">
+          {PROJECTS.map((project, index) => {
+            const isHeroTile = index === 0 || index === 3;
 
-            {/* Technology Filter */}
-            <div className="flex items-center gap-3 flex-wrap">
-              <Filter className="w-5 h-5 text-muted-foreground" />
-              <div className="flex flex-wrap gap-2">
-                {allTechnologies.slice(0, 8).map((tech) => (
-                  <button
-                    key={tech}
-                    onClick={() => setSelectedTech(tech)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                      selectedTech === tech
-                        ? 'bg-accent text-white shadow-glow'
-                        : 'bg-muted/50 hover:bg-muted text-foreground'
-                    }`}
-                  >
-                    {tech}
-                  </button>
-                ))}
-              </div>
-            </div>
+            return (
+              <motion.article
+                key={project.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: index * 0.05 }}
+                className={[
+                  'group relative overflow-hidden rounded-2xl border border-white/10',
+                  'bg-card/40 backdrop-blur-sm shadow-[0_10px_35px_-18px_rgba(0,0,0,0.7)]',
+                  'md:col-span-3',
+                  isHeroTile ? 'md:row-span-2' : 'md:row-span-1',
+                  !isHeroTile && index % 2 === 0 ? 'md:col-span-2' : '',
+                ].join(' ')}
+              >
+                <Link to={`/projects/${project.id}`} className="absolute inset-0 z-20" aria-label={`Open ${project.title} details`} />
 
-            {/* Results Counter */}
-            <p className="text-sm text-muted-foreground mt-4 text-center">
-              Showing {filteredProjects.length} of {PROJECTS.length} projects
-            </p>
-          </div>
-        </ScrollReveal>
+                <motion.img
+                  layoutId={`project-image-${project.id}`}
+                  transition={{ type: 'spring', stiffness: 110, damping: 20 }}
+                  src={project.image}
+                  alt={project.title}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover scale-105 transition-transform duration-700 group-hover:scale-110"
+                />
+                <motion.div
+                  layoutId={`project-overlay-${project.id}`}
+                  transition={{ type: 'spring', stiffness: 110, damping: 20 }}
+                  className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-65 transition-opacity duration-500 group-hover:opacity-80`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/20" />
 
-        {/* Projects Grid */}
-        {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {filteredProjects.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <p className="text-muted-foreground text-lg">No projects found matching your criteria.</p>
-            <button
-              onClick={handleClearFilters}
-              className="mt-4 px-6 py-2 rounded-full bg-accent text-white hover:bg-accent/90 transition-all focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background outline-none"
-            >
-              Clear Filters
-            </button>
-          </div>
-        )}
+                <motion.div
+                  whileHover={{ y: -6 }}
+                  transition={{ type: 'spring', stiffness: 170, damping: 18 }}
+                  className="relative z-10 h-full p-4 sm:p-5 md:p-6 flex flex-col gap-3 md:gap-4"
+                >
+                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-white/75">
+                    <span>Project {index + 1}</span>
+                    {project.featured && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-1 text-[10px] text-white">
+                        <Sparkles className="w-3 h-3" />
+                        Featured
+                      </span>
+                    )}
+                  </div>
 
-        {/* Call to Action */}
-        <ScrollReveal delay={600}>
-          <div className="text-center mt-16">
-            <p className="text-muted-foreground mb-6">Want to see more of my work?</p>
-            <a 
-              href="https://github.com/jyrrahcc" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-accent to-purple-600 text-white font-semibold hover:shadow-glow transition-all duration-300 hover:scale-105"
-            >
-              <Github className="w-5 h-5" />
-              View All Projects on GitHub
-            </a>
-          </div>
-        </ScrollReveal>
+                  <div className="mt-auto min-h-0 space-y-2 md:space-y-3">
+                    <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight pr-8 line-clamp-2">{project.title}</h3>
+                    <p className="text-cyan-100/95 text-sm md:text-base line-clamp-2">{project.subtitle}</p>
+
+                    <div className="pt-2 flex flex-wrap gap-1.5 md:gap-2">
+                      {project.technologies.slice(0, isHeroTile ? 4 : 2).map((tech) => (
+                        <span
+                          key={tech}
+                          className="text-[10px] sm:text-[11px] px-2 py-1 rounded-full border border-white/35 bg-white/15 text-white max-w-full truncate"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 inline-flex items-center gap-2 text-sm font-semibold text-white">
+                      View details
+                      <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

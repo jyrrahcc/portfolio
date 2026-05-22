@@ -1,14 +1,20 @@
-import { useEffect, useRef, useMemo, useCallback, memo } from 'react';
+import { useEffect, useRef, useMemo, useCallback, memo, useState, lazy, Suspense } from 'react';
 import { Download, Github, Linkedin, Mail } from 'lucide-react';
 import ScrollReveal from './ScrollReveal';
 import { TypeAnimation } from 'react-type-animation';
 import { useThrottle } from '@/hooks/useThrottle';
 import { useLenis } from '@/hooks/useLenis';
 import { ANIMATION_DELAYS, THROTTLE_DELAYS } from '@/constants/animations';
+import { getHeroMotionState } from '@/lib/hero-scroll';
+import { useMotionSystem } from '@/contexts/MotionSystemContext';
+const HeroScene = lazy(() => import('./3d/HeroScene'));
 
 const EnhancedHero = memo(() => {
   const heroRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
+  const { motionProfile } = useMotionSystem();
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [shouldRender3D, setShouldRender3D] = useState(false);
   
   const stats = useMemo(() => [
     { label: 'Projects Delivered', value: '15+' },
@@ -33,14 +39,82 @@ const EnhancedHero = memo(() => {
 
   const throttledMouseMove = useThrottle(handleMouseMove, THROTTLE_DELAYS.MOUSE_MOVE);
 
+  const handleScrollProgress = useCallback(() => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const total = Math.max(1, rect.height);
+    const progress = Math.min(1, Math.max(0, -rect.top / total));
+    setScrollProgress(progress);
+  }, []);
+
+  const throttledProgressUpdate = useThrottle(handleScrollProgress, THROTTLE_DELAYS.SCROLL);
+
   useEffect(() => {
+    if (!motionProfile.features.enableAmbientEffects) return;
     window.addEventListener('mousemove', throttledMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', throttledMouseMove);
-  }, [throttledMouseMove]);
+  }, [motionProfile.features.enableAmbientEffects, throttledMouseMove]);
 
+  useEffect(() => {
+    if (!motionProfile.features.enableWebGL) {
+      setShouldRender3D(false);
+      return;
+    }
+
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const schedule3DLoad = () => {
+      const idleLoad = () => setShouldRender3D(true);
+      const requestIdle = (window as Window & {
+        requestIdleCallback?: (cb: () => void) => number;
+      }).requestIdleCallback;
+      if (requestIdle) {
+        requestIdle(idleLoad);
+      } else {
+        window.setTimeout(idleLoad, 120);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          schedule3DLoad();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px', threshold: 0.01 },
+    );
+
+    observer.observe(heroEl);
+    return () => observer.disconnect();
+  }, [motionProfile.features.enableWebGL]);
+
+  useEffect(() => {
+    throttledProgressUpdate();
+    if (lenis) {
+      lenis.on('scroll', throttledProgressUpdate);
+      return () => {
+        lenis.off('scroll', throttledProgressUpdate);
+      };
+    }
+
+    window.addEventListener('scroll', throttledProgressUpdate, { passive: true });
+    return () => window.removeEventListener('scroll', throttledProgressUpdate);
+  }, [lenis, throttledProgressUpdate]);
+
+  const heroMotionState = useMemo(() => getHeroMotionState(scrollProgress), [scrollProgress]);
 
   return (
     <section id="home" className="min-h-screen relative flex items-center justify-center overflow-hidden pt-[110px] sm:pt-40 pb-16" ref={heroRef}>
+      {motionProfile.features.enableWebGL && shouldRender3D && (
+        <Suspense fallback={null}>
+          <HeroScene
+            scrollProgress={heroMotionState.depth}
+            reducedMotion={motionProfile.reducedMotion}
+          />
+        </Suspense>
+      )}
       {/* Animated Background */}
       <div className="hero-bg absolute inset-0 gradient-mesh-bg opacity-40" />
       
@@ -59,22 +133,26 @@ const EnhancedHero = memo(() => {
 
         <ScrollReveal delay={400}>
           <div className="text-xl sm:text-2xl md:text-3xl font-semibold mb-6 min-h-[40px]">
-            <TypeAnimation
-              sequence={[
-                'Full Stack Developer',
-                2000,
-                'Software Engineer',
-                2000,
-                'Problem Solver',
-                2000,
-                'Clean Code Advocate',
-                2000,
-              ]}
-              wrapper="span"
-              speed={50}
-              className="text-gradient"
-              repeat={Infinity}
-            />
+            {motionProfile.reducedMotion ? (
+              <span className="text-gradient">Full Stack Developer</span>
+            ) : (
+              <TypeAnimation
+                sequence={[
+                  'Full Stack Developer',
+                  2000,
+                  'Software Engineer',
+                  2000,
+                  'Problem Solver',
+                  2000,
+                  'Clean Code Advocate',
+                  2000,
+                ]}
+                wrapper="span"
+                speed={50}
+                className="text-gradient"
+                repeat={Infinity}
+              />
+            )}
           </div>
         </ScrollReveal>
 
@@ -83,6 +161,12 @@ const EnhancedHero = memo(() => {
             Passionate about developing scalable and maintainable software solutions with expertise in modern web technologies and clean architecture principles.
           </p>
         </ScrollReveal>
+
+        {!motionProfile.features.enableWebGL && (
+          <p className="text-xs uppercase tracking-[0.16em] text-accent/80 mb-8">
+            Optimized fallback mode enabled for performance and accessibility
+          </p>
+        )}
 
         {/* Stats Ticker */}
         <ScrollReveal delay={550}>
@@ -149,8 +233,8 @@ const EnhancedHero = memo(() => {
         <div className="absolute top-1/2 left-8 transform -translate-y-1/2 hidden xl:block">
           <ScrollReveal delay={1000}>
             <div className="glass-card rounded-2xl p-6 text-left">
-              <div className="text-2xl font-bold text-accent">3.86</div>
-              <div className="text-sm text-muted-foreground">GPA</div>
+              <div className="text-2xl font-bold text-accent">Honors</div>
+              <div className="text-sm text-muted-foreground">Academic Distinction</div>
               <div className="text-xs text-muted-foreground mt-1">Summa Cum Laude</div>
             </div>
           </ScrollReveal>

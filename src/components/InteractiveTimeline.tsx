@@ -4,6 +4,8 @@ import { Briefcase, MapPin, Calendar, ChevronDown, Award, TrendingUp, Code, User
 import { cn } from '@/lib/utils';
 import ScrollReveal from './ScrollReveal';
 import OptimizedImage from './OptimizedImage';
+import ChapterHeader from './ChapterHeader';
+import { useMotionSystem } from '@/contexts/MotionSystemContext';
 
 const experiences = [
   {
@@ -12,14 +14,14 @@ const experiences = [
     company: 'Dowinn Group',
     logo: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=100&q=80',
     location: 'Diosdado Macapagal Blvd, Parañaque',
-    period: 'June 2025 - Present',
-    duration: 'Ongoing',
+    period: 'June 2025 - March 2026',
+    duration: '10 months',
     type: 'Full-time',
     color: 'from-blue-500 to-cyan-500',
     achievements: [
       {
         icon: Code,
-        text: 'Continuously developing enterprise HR Management System',
+        text: 'Developed enterprise HR Management System',
         impact: 'Full-stack development using React, Vite, and NestJS'
       },
       {
@@ -34,12 +36,12 @@ const experiences = [
       },
       {
         icon: Users,
-        text: 'Ensuring reliable and secure financial workflows',
+        text: 'Delivered reliable and secure financial workflows',
         impact: 'Production-grade systems handling critical operations'
       }
     ],
     highlights: [
-      "Continuously developing enterprise HR Management System as full-stack developer using React, Vite, and NestJS",
+      "Developed enterprise HR Management System as a full-stack developer using React, Vite, and NestJS",
       "Backend contributor to custodial crypto wallet system implementing real-time wallet transactions using Redis, AWS SQS/Lambda, and third-party WaaS provider APIs",
       "Designed and developed production internal admin platform for company operations, workflow management, and system administration",
       "Implemented comprehensive features including dashboard analytics, task tracking, role-based & permission access control, and workflow automation using n8n"
@@ -104,7 +106,7 @@ const experiences = [
     company: 'De La Salle University - Dasmariñas',
     logo: 'https://images.unsplash.com/photo-1562774053-701939374585?w=100&q=80',
     location: 'Dasmariñas, Cavite',
-    period: '2021 - 2024',
+    period: '',
     duration: '4 years',
     type: 'Education',
     color: 'from-purple-500 to-pink-500',
@@ -112,7 +114,7 @@ const experiences = [
       {
         icon: Award,
         text: 'Graduated Summa Cum Laude',
-        impact: '3.86 GPA - Top of Class 2025'
+        impact: 'With honors and consistent academic performance'
       },
       {
         icon: Award,
@@ -131,7 +133,7 @@ const experiences = [
       }
     ],
     highlights: [
-      "Graduated Summa Cum Laude with 3.86 GPA",
+      "Graduated Summa Cum Laude",
       "Dean's Lister for all 8 academic terms",
       "Developed capstone project with advanced features and functionality",
       "Mentored junior students in web development"
@@ -202,10 +204,12 @@ const TimelineItem = ({ experience, index, isExpanded, onToggle }: TimelineItemP
                       <MapPin className="w-3 h-3" />
                       {experience.location}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      {experience.period}
-                    </span>
+                    {experience.period ? (
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        {experience.period}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -315,6 +319,7 @@ const TimelineItem = ({ experience, index, isExpanded, onToggle }: TimelineItemP
 
 const InteractiveTimeline = memo(() => {
   const [expandedItems, setExpandedItems] = useState<number[]>([]);
+  const { motionProfile } = useMotionSystem();
 
   const toggleExpanded = useCallback((id: number) => {
     setExpandedItems(prev =>
@@ -331,14 +336,11 @@ const InteractiveTimeline = memo(() => {
 
       <div className="container mx-auto px-4 relative z-10">
         <ScrollReveal>
-          <div className="text-center mb-16">
-            <h2 className="section-title">
-              Professional <span className="text-gradient">Journey</span>
-            </h2>
-            <p className="section-subtitle mx-auto">
-              A timeline of experiences, achievements, and continuous growth
-            </p>
-          </div>
+          <ChapterHeader
+            chapterId="experience"
+            title="Professional Journey"
+            subtitle="A timeline of experiences, achievements, and continuous growth"
+          />
         </ScrollReveal>
 
         {/* Timeline */}
@@ -360,6 +362,11 @@ const InteractiveTimeline = memo(() => {
             </div>
           </div>
         </div>
+        {motionProfile.features.enableAmbientEffects && (
+          <p className="text-center text-sm text-muted-foreground mt-8">
+            Each timeline chapter highlights ownership, impact, and delivery scope.
+          </p>
+        )}
       </div>
     </section>
   );
