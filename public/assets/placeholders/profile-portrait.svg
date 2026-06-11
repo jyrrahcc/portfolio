@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none" role="img" aria-label="Portrait placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a2332"/>
+      <stop offset="100%" stop-color="#0f1623"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22d8ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#6d5efc" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="480" rx="24" fill="url(#bg)"/>
+  <rect x="24" y="24" width="352" height="432" rx="16" stroke="#22d8ff" stroke-opacity="0.25" stroke-width="1.5"/>
+  <ellipse cx="200" cy="168" rx="72" ry="80" fill="url(#accent)"/>
+  <path d="M88 380c32-72 192-72 224 0" stroke="#22d8ff" stroke-opacity="0.2" stroke-width="2" fill="url(#accent)"/>
+  <text x="200" y="440" text-anchor="middle" fill="#6b7a90" font-family="system-ui,sans-serif" font-size="13" letter-spacing="0.12em">PORTRAIT</text>
+</svg>

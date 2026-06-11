@@ -21,8 +21,9 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sans: ['Inter', 'sans-serif'],
-				heading: ['Poppins', 'sans-serif'],
+				sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
+				heading: ['Syne', 'system-ui', 'sans-serif'],
+				display: ['Syne', 'system-ui', 'sans-serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',

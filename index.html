@@ -7,7 +7,7 @@
     <meta name="description" content="John Yrrah Cabiles - Full Stack Developer Portfolio. Summa Cum Laude graduate specializing in React, TypeScript, ASP.NET Core, and modern web technologies." />
     <meta name="keywords" content="Full Stack Developer, React Developer, TypeScript, ASP.NET Core, Portfolio, Web Development, John Yrrah Cabiles" />
     <meta name="author" content="John Yrrah Cabiles" />
-    <meta name="theme-color" content="#00B4D8" />
+    <meta name="theme-color" content="#07080D" />
     
     <title>John Yrrah Cabiles | Full Stack Developer Portfolio</title>
 
@@ -34,15 +34,24 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="JYC Portfolio" />
+    <meta name="apple-mobile-web-app-title" content="JY Portfolio" />
     
-    <!-- Fonts -->
+    <!-- Fonts: Syne (display) + Instrument Sans (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="dns-prefetch" href="https://images.unsplash.com">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" href="/assets/placeholders/hero-world.svg" as="image" type="image/svg+xml" fetchpriority="high">
   </head>
 
   <body>
+    <div id="initial-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:#07080D;color:#e8ecf4;font-family:system-ui,sans-serif">
+      <div style="text-align:center">
+        <div style="font-family:'Syne',system-ui,sans-serif;font-size:2.75rem;font-weight:800;letter-spacing:-0.04em;margin-bottom:0.5rem;line-height:1"><span style="background:linear-gradient(90deg,#2FE7FF,#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent">JY</span><span style="color:#2FE7FF">.</span></div>
+        <p style="margin:0;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;opacity:0.65">Loading portfolio</p>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

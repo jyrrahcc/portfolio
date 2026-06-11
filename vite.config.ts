@@ -17,8 +17,13 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    assetsInlineLimit: 4096,
+    cssCodeSplit: true,
     rollupOptions: {
       output: {
+        assetFileNames: "assets/[name]-[hash][extname]",
+        chunkFileNames: "assets/[name]-[hash].js",
+        entryFileNames: "assets/[name]-[hash].js",
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'ui-vendor': [
@@ -29,7 +34,7 @@ export default defineConfig(({ mode }) => ({
             '@radix-ui/react-select',
             '@radix-ui/react-tooltip',
           ],
-          'animation-vendor': ['framer-motion'],
+          'animation-vendor': ['framer-motion', 'gsap'],
           'three-vendor': ['three', '@react-three/fiber'],
           'utils-vendor': ['lenis', 'zod', 'clsx', 'tailwind-merge'],
         },
