@@ -1,3 +1,5 @@
+import { SITE_CONTACT } from "./site-contact";
+
 export interface NarrativeChapter {
   id: "hero" | "about" | "projects" | "experience" | "skills" | "contact";
   title: string;
@@ -12,13 +14,15 @@ export const NARRATIVE_CHAPTERS: NarrativeChapter[] = [
   },
   {
     id: "about",
-    title: "Profile Brief",
-    objective: "Give visitors a fast snapshot of background and core strengths.",
+    title: "Profile Core",
+    objective:
+      "Reveal background, credentials, and technical identity through scroll-guided beats.",
   },
   {
     id: "projects",
     title: "Project Universe",
-    objective: "Guide visitors through project outcomes in an immersive story.",
+    objective:
+      "Shipped products across fintech, travel, and enterprise — explored orbit by orbit.",
   },
   {
     id: "experience",
@@ -41,12 +45,8 @@ export const getNarrativeChapter = (id: NarrativeChapter["id"]) =>
   NARRATIVE_CHAPTERS.find((chapter) => chapter.id === id);
 
 export const RECRUITER_UTILITY_ITEMS = [
-  { id: "resume", label: "Resume", href: "/Latest_Resume.pdf" },
-  {
-    id: "linkedin",
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/john-yrrah-cabiles-b789312b0",
-  },
+  { id: "resume", label: "Resume", href: SITE_CONTACT.resumePath },
+  { id: "linkedin", label: "LinkedIn", href: SITE_CONTACT.linkedin },
   { id: "contact", label: "Contact", href: "#contact" },
 ] as const;
 
