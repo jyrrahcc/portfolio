@@ -1,6 +1,7 @@
 import { useState, useEffect, memo, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import ScrollReveal from './ScrollReveal';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const skillNodes = [
   // Center - Main Skills
@@ -94,6 +95,8 @@ const categoryColors = {
 const SkillNetwork = memo(() => {
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const isMobile = !useMediaQuery('(min-width: 768px)');
+  const scale = isMobile ? 0.55 : 1;
 
   const getRelatedNodes = useCallback((nodeId: string) => {
     const related = new Set<string>([nodeId]);
@@ -203,11 +206,12 @@ const SkillNetwork = memo(() => {
                 style={{
                   left: `${node.x}%`,
                   top: `${node.y}%`,
-                  width: `${node.size}px`,
-                  height: `${node.size}px`,
+                  width: `${node.size * scale}px`,
+                  height: `${node.size * scale}px`,
                 }}
                 onMouseEnter={() => handleNodeHover(node.id)}
                 onMouseLeave={() => handleNodeHover(null)}
+                onClick={() => isMobile && handleNodeHover(isHovered ? null : node.id)}
               >
                 <motion.div
                   animate={{
@@ -219,7 +223,7 @@ const SkillNetwork = memo(() => {
                   } flex items-center justify-center cursor-pointer shadow-lg hover:shadow-colored transition-all relative group`}
                 >
                   {/* Skill Name */}
-                  <span className="text-white font-bold text-xs md:text-sm text-center px-2">
+                  <span className={isMobile ? "text-white font-bold text-[9px] text-center px-0.5 leading-tight" : "text-white font-bold text-xs md:text-sm text-center px-2"}>
                     {node.name}
                   </span>
 
@@ -254,7 +258,9 @@ const SkillNetwork = memo(() => {
       <ScrollReveal delay={400}>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <div className="text-center">
-            <p className="text-sm text-muted-foreground mb-2">Hover over skills to see relationships</p>
+            <p className="text-sm text-muted-foreground mb-2">
+              {isMobile ? "Tap" : "Hover over"} skills to see relationships
+            </p>
             <div className="flex flex-wrap justify-center gap-3">
               {Object.entries(categoryColors).map(([category, gradient]) => (
                 <div key={category} className="flex items-center gap-2">

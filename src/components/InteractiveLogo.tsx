@@ -1,58 +1,27 @@
-import { useEffect, useRef, useState, memo, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { useThrottle } from '@/hooks/useThrottle';
-import { THROTTLE_DELAYS } from '@/constants/animations';
+import { memo } from "react";
+import { motion } from "framer-motion";
+import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
+import { cn } from "@/lib/utils";
 
 interface LogoProps {
   onClick?: () => void;
+  className?: string;
 }
 
-const InteractiveLogo = memo(({ onClick }: LogoProps) => {
-  const [rotation, setRotation] = useState(0);
-  const logoRef = useRef<HTMLAnchorElement>(null);
+/** Header wordmark — same mark as the boot screen, without extra chrome or glow layers. */
+const InteractiveLogo = memo(({ onClick, className }: LogoProps) => (
+  <motion.a
+    href="#home"
+    onClick={onClick}
+    className={cn("site-header__logo inline-flex shrink-0", className)}
+    aria-label="John Yrrah Cabiles — home"
+    whileHover={{ scale: 1.03 }}
+    whileTap={{ scale: 0.97 }}
+  >
+    <BrandLogoMark size="sm" showHalo />
+  </motion.a>
+));
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!logoRef.current) return;
-
-    const rect = logoRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-    const degrees = (angle * 180) / Math.PI;
-
-    setRotation(degrees);
-  }, []);
-
-  const throttledMouseMove = useThrottle(handleMouseMove, THROTTLE_DELAYS.MOUSE_MOVE);
-
-  useEffect(() => {
-    window.addEventListener('mousemove', throttledMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', throttledMouseMove);
-  }, [throttledMouseMove]);
-
-  return (
-    <motion.a
-      ref={logoRef}
-      href="#home"
-      onClick={onClick}
-      className="relative group"
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-    >
-      <motion.div
-        className="absolute -inset-2 bg-gradient-to-r from-accent to-purple-600 rounded-lg opacity-0 group-hover:opacity-20 blur transition-opacity"
-        animate={{ rotate: rotation * 0.1 }}
-        transition={{ type: 'spring', stiffness: 50, damping: 20 }}
-      />
-      
-      <span className="relative text-2xl font-heading font-bold text-gradient z-10">
-        JY<span className="text-accent">.</span>
-      </span>
-    </motion.a>
-  );
-});
-
-InteractiveLogo.displayName = 'InteractiveLogo';
+InteractiveLogo.displayName = "InteractiveLogo";
 
 export default InteractiveLogo;

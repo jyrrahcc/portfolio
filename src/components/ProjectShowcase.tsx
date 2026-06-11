@@ -43,7 +43,7 @@ const ProjectShowcase = memo(() => {
                 <motion.img
                   layoutId={`project-image-${project.id}`}
                   transition={{ type: 'spring', stiffness: 110, damping: 20 }}
-                  src={project.image}
+                  src={project.assets.cover}
                   alt={project.title}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover scale-105 transition-transform duration-700 group-hover:scale-110"

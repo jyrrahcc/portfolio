@@ -5,6 +5,9 @@ import SkillNetwork from './SkillNetwork';
 import { Code2, Database, Globe, Server, Wrench, Brain, Network } from 'lucide-react';
 import ChapterHeader from './ChapterHeader';
 import { useMotionSystem } from '@/contexts/MotionSystemContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { usePortfolioReady } from '@/hooks/usePortfolioReady';
+import { SCROLL_HANDOFF } from '@/constants/scroll-handoff';
 
 const skillCategories = [
   {
@@ -142,6 +145,13 @@ const EnhancedSkills = memo(() => {
   const [activeView, setActiveView] = useState<'network' | 'categories'>('network');
   const [activeCategory, setActiveCategory] = useState(skillCategories[0].id);
   const { motionProfile } = useMotionSystem();
+  const portfolioReady = usePortfolioReady();
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const immersiveHandoff =
+    portfolioReady &&
+    isDesktop &&
+    !motionProfile.reducedMotion &&
+    motionProfile.features.enableHorizontalStory;
   const activeSkills = skillCategories.find(cat => cat.id === activeCategory);
 
   const handleViewChange = useCallback((view: 'network' | 'categories') => {
@@ -153,7 +163,24 @@ const EnhancedSkills = memo(() => {
   }, []);
   
   return (
-    <section id="skills" className="section-padding relative overflow-hidden section-divider">
+    <section
+      id="skills"
+      className={cn(
+        "section-padding relative overflow-hidden section-divider isolate bg-background",
+        immersiveHandoff && "z-[5]",
+      )}
+      style={
+        immersiveHandoff
+          ? { marginTop: `-${SCROLL_HANDOFF.skillsOverlapVh}vh` }
+          : undefined
+      }
+    >
+      {immersiveHandoff && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-background via-background/90 to-transparent"
+          aria-hidden
+        />
+      )}
       {/* Background Effects */}
       <div className="absolute inset-0 gradient-mesh-bg opacity-20 -z-10" />
       <div className="absolute top-1/3 -right-32 w-64 h-64 bg-accent/10 rounded-full blur-3xl floating -z-10" />

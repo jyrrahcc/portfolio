@@ -4,7 +4,7 @@ import { CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import Confetti from 'react-confetti';
 import ParallaxWrapper from './ParallaxWrapper';
 import ChapterHeader from './ChapterHeader';
-import QuickActionsPanel from './QuickActionsPanel';
+import { SITE_CONTACT, mailtoHref } from '@/constants/site-contact';
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name must be less than 100 characters'),
@@ -223,7 +223,7 @@ const Contact = memo(() => {
   }, []);
 
   return (
-    <section id="contact" className="section-padding relative overflow-hidden section-divider">
+    <section id="contact" className="section-padding relative z-30 isolate overflow-hidden bg-background section-divider">
       {/* Confetti Effect */}
       {showConfetti && (
         <Confetti
@@ -246,8 +246,6 @@ const Contact = memo(() => {
             subtitle="Have a question or want to work together? Feel free to reach out!"
           />
         </ParallaxWrapper>
-        <QuickActionsPanel />
-
         <div className="mt-12 grid md:grid-cols-2 gap-12 items-start">
           <ParallaxWrapper speed={0.3} className="glass-card rounded-2xl p-6 md:p-8">
             <h3 className="text-xl font-heading font-bold mb-6">Contact Information</h3>
@@ -255,32 +253,32 @@ const Contact = memo(() => {
             <div className="space-y-6">
               <div>
                 <p className="text-muted-foreground mb-1">Location</p>
-                <p className="font-medium">Silang, Cavite</p>
+                <p className="font-medium">{SITE_CONTACT.locationShort}</p>
               </div>
               
               <div>
                 <p className="text-muted-foreground mb-1">Email</p>
-                <a href="mailto:jyrrahcc@gmail.com" className="font-medium text-accent hover:underline">
-                  jyrrahcc@gmail.com
+                <a href={mailtoHref()} className="font-medium text-accent hover:underline">
+                  {SITE_CONTACT.email}
                 </a>
               </div>
               
               <div>
                 <p className="text-muted-foreground mb-1">Phone</p>
-                <a href="tel:09569549490" className="font-medium hover:text-accent transition-colors">
-                  09569549490
+                <a href={`tel:${SITE_CONTACT.phoneTel}`} className="font-medium hover:text-accent transition-colors">
+                  {SITE_CONTACT.phoneDisplay}
                 </a>
               </div>
               
               <div>
                 <p className="text-muted-foreground mb-1">GitHub</p>
                 <a 
-                  href="https://github.com/jyrrahcc" 
+                  href={SITE_CONTACT.github} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="font-medium text-accent hover:underline"
                 >
-                  github.com/jyrrahcc
+                  github.com/{SITE_CONTACT.githubHandle}
                 </a>
               </div>
             </div>

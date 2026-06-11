@@ -4,6 +4,16 @@ import Confetti from 'react-confetti';
 import { useLocation } from 'react-router-dom';
 import { Sparkles, Code, Zap, Palette, Monitor, Eye, Rocket, Star, Flame, Code2 } from 'lucide-react';
 import { useThrottle } from '@/hooks/useThrottle';
+import {
+  EASTER_EGGS_ENABLED,
+  PRIMARY_EASTER_EGGS_ENABLED,
+} from '@/lib/feature-flags';
+
+const PRIMARY_SECRET_COMMANDS = new Set([
+  'developer mode',
+  'party time',
+  'speed run',
+]);
 
 const KONAMI_CODE = [
   'ArrowUp',
@@ -422,10 +432,8 @@ const HackerTerminal = memo(() => {
 });
 HackerTerminal.displayName = 'HackerTerminal';
 
-// Use Vite's env flag instead of process.env to avoid runtime errors in production
-const IS_DEV = import.meta.env.DEV;
-
 const EasterEgg = memo(() => {
+  if (!EASTER_EGGS_ENABLED) return null;
   const location = useLocation();
   const [konamiProgress, setKonamiProgress] = useState(0);
   const [showKonamiReward, setShowKonamiReward] = useState(false);
@@ -441,8 +449,9 @@ const EasterEgg = memo(() => {
     height: typeof window !== 'undefined' ? window.innerHeight : 1080
   }));
 
-  // Check if we're on root path and automatically add easter=1 to URL
+  // Legacy URL hint param — only when primary easter eggs are explicitly enabled
   useEffect(() => {
+    if (!PRIMARY_EASTER_EGGS_ENABLED) return;
     if (location.pathname === '/' && typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       if (!urlParams.has('easter')) {
@@ -470,8 +479,10 @@ const EasterEgg = memo(() => {
     return () => window.removeEventListener('resize', throttledResize);
   }, [throttledResize]);
 
-  // Konami Code Detection
+  // Konami Code Detection (primary easter egg — off by default)
   useEffect(() => {
+    if (!PRIMARY_EASTER_EGGS_ENABLED) return;
+
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.key === KONAMI_CODE[konamiProgress]) {
         const newProgress = konamiProgress + 1;
@@ -497,7 +508,15 @@ const EasterEgg = memo(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && secretCommand.toLowerCase() in SECRET_COMMANDS) {
         const command = secretCommand.toLowerCase() as keyof typeof SECRET_COMMANDS;
-        
+
+        if (
+          PRIMARY_SECRET_COMMANDS.has(command) &&
+          !PRIMARY_EASTER_EGGS_ENABLED
+        ) {
+          setSecretCommand('');
+          return;
+        }
+
         // Clear any existing timeouts to allow new commands
         if (effectTimeoutRef.current) {
           clearTimeout(effectTimeoutRef.current);
@@ -694,13 +713,24 @@ const EasterEgg = memo(() => {
         {activeEffect === 'hack' && <HackerTerminal />}
       </AnimatePresence>
 
-      {/* Secret Command Hint (visible on root path or when easter=1 is in URL) */}
-      {(location.pathname === '/' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('easter') === '1')) && (
-        <div className="fixed bottom-4 left-4 text-xs text-muted-foreground opacity-70 font-mono glass-premium rounded px-3 py-2 shadow-sm space-y-1">
-          <div>Try typing: "developer mode", "party time", "matrix", "rainbow", "glitch", "neon", "space", "fireworks", "hack" + Enter</div>
-          <div className="text-[11px] opacity-80">Press Esc anytime to stop/clear the animations.</div>
-        </div>
-      )}
+      {/* Secret command hint — hidden when primary easter eggs are disabled */}
+      {PRIMARY_EASTER_EGGS_ENABLED &&
+        (location.pathname === '/' ||
+          (typeof window !== 'undefined' &&
+            new URLSearchParams(window.location.search).get('easter') ===
+              '1')) && (
+          <div className="fixed bottom-4 left-4 text-xs text-muted-foreground opacity-70 font-mono glass-premium rounded px-3 py-2 shadow-sm space-y-1">
+            <div>
+              Try typing: &quot;developer mode&quot;, &quot;party time&quot;,
+              &quot;matrix&quot;, &quot;rainbow&quot;, &quot;glitch&quot;,
+              &quot;neon&quot;, &quot;space&quot;, &quot;fireworks&quot;,
+              &quot;hack&quot; + Enter
+            </div>
+            <div className="text-[11px] opacity-80">
+              Press Esc anytime to stop/clear the animations.
+            </div>
+          </div>
+        )}
     </>
   );
 });
