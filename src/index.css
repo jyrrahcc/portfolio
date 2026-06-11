@@ -1,6 +1,3 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -38,6 +35,12 @@
     --ring: 222 84% 5%;
 
     --radius: 0.5rem;
+
+    --ease-luxury: cubic-bezier(0.32, 0.72, 0, 1);
+    --section-rhythm: clamp(4rem, 8vw, 8rem);
+    --font-display: "Syne", system-ui, sans-serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --site-header-clearance: 5.5rem;
     
     /* Advanced gradients */
     --gradient-primary: linear-gradient(135deg, hsl(var(--accent)), hsl(220 89% 60%));
@@ -104,6 +107,43 @@
     /* Lenis handles smooth scrolling, so we disable native smooth scrolling */
     scroll-behavior: auto;
     overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: hsl(var(--muted-foreground) / 0.28);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--accent) / 0.55);
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
   }
   
   body {
@@ -180,6 +220,147 @@
   .gradient-mesh-bg {
     background: var(--gradient-mesh);
   }
+
+  .hero-pin-panel {
+    isolation: isolate;
+  }
+
+  .hero-visual-layer canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .hero-content-column {
+    text-wrap: balance;
+  }
+
+  /* Site header: transparent bar, hide on scroll down / show on scroll up */
+  .site-header {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .site-header[data-visible="false"] {
+    pointer-events: none;
+    transform: translate3d(0, calc(-100% - 6px), 0);
+    transition-duration: 0.2s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header {
+      transition: none;
+    }
+
+    .site-header[data-visible="false"] {
+      transform: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .site-header__bar {
+    position: relative;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition:
+      background-color 0.28s ease,
+      border-color 0.28s ease,
+      box-shadow 0.28s ease,
+      backdrop-filter 0.28s ease;
+  }
+
+  /* Case study & inner routes — readable bar over light/dark page content */
+  .site-header[data-surface="solid"] .site-header__bar {
+    background: hsl(var(--background) / 0.88);
+    border-bottom: 1px solid hsl(var(--border) / 0.55);
+    box-shadow: 0 8px 32px hsl(var(--background) / 0.45);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .dark .site-header[data-surface="solid"] .site-header__bar {
+    background: hsl(var(--background) / 0.82);
+    border-bottom-color: hsl(var(--border) / 0.4);
+    box-shadow: 0 8px 28px hsl(0 0% 0% / 0.35);
+  }
+
+  .site-header__link {
+    text-shadow: 0 1px 12px hsl(var(--background) / 0.85);
+  }
+
+  .site-header[data-surface="solid"] .site-header__link {
+    text-shadow: none;
+  }
+
+  /* Logo: no extra text-shadow — matches boot screen wordmark weight */
+  .site-header__logo {
+    text-shadow: none;
+  }
+
+  /* Pinned experience chapter: header clearance + footer anchored to viewport bottom */
+  .experience-pin-panel {
+    --timeline-card-slide-x: 0px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    padding-top: var(--site-header-clearance);
+    overflow: hidden;
+    background-color: hsl(var(--background));
+    isolation: isolate;
+  }
+
+  .experience-card-enter {
+    transform: translate3d(var(--timeline-card-slide-x), 0, 0);
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experience-card-enter {
+      transform: none;
+      will-change: auto;
+    }
+  }
+
+  .experience-details-enter {
+    animation: experience-details-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes experience-details-in {
+    from {
+      opacity: 0;
+      transform: translate3d(16px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --site-header-clearance: 6rem;
+    }
+  }
+
+  .site-header__drawer {
+    border-top: 1px solid hsl(var(--border) / 0.35);
+  }
+
+  .site-header[data-surface="solid"] .site-header__drawer {
+    background: hsl(var(--background) / 0.96);
+    border-top-color: hsl(var(--border) / 0.5);
+  }
   
   .shadow-glow {
     box-shadow: var(--shadow-glow);
@@ -221,6 +402,41 @@
 
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-indigo-500;
+  }
+
+  .brand-logo-mark__halo {
+    position: absolute;
+    inset: -0.35rem -0.5rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(
+      120deg,
+      hsl(var(--accent) / 0.25),
+      rgb(99 102 241 / 0.22)
+    );
+    filter: blur(14px);
+    opacity: 0.85;
+  }
+
+  /* Header size: same mark as boot, scaled halo so it does not look heavy */
+  .brand-logo-mark--sm .brand-logo-mark__halo {
+    inset: -0.2rem -0.35rem;
+    filter: blur(11px);
+    opacity: 0.72;
+  }
+
+  .brand-logo-mark--sm .brand-logo-mark__text {
+    font-weight: 800;
+  }
+
+  .portfolio-boot-loader .brand-logo-mark__halo {
+    inset: -0.65rem -0.85rem;
+    background: linear-gradient(
+      120deg,
+      hsl(var(--accent) / 0.4),
+      rgb(99 102 241 / 0.35)
+    );
+    filter: blur(14px);
+    opacity: 0.85;
   }
   
   .reveal {
@@ -355,7 +571,7 @@
      * 10000 - EasterEgg (overlay)
      * 9999 - CustomCursor dot
      * 9998 - CustomCursor ring
-     * 100 - ScrollProgress
+     * (scroll bar lives inside Navbar at z-50)
      * 60 - BackToTop
      * 55 - SoundEffects
      * 50 - Navbar, Modals, Toasts

@@ -1,25 +1,30 @@
 # Launch Readiness Checklist
 
 ## Core Journey QA
-- [ ] Landing hero loads with clear title and visible recruiter CTAs.
-- [ ] Horizontal project story scrolls smoothly with wheel and touchpad.
-- [ ] Active project snapshot updates correctly while scrolling.
+- [ ] Landing hero loads with clear title, proof strip, and QuickActions (resume / email / LinkedIn).
+- [ ] Hero ScrollTrigger pin scrubs on desktop (`tier !== low`, reduced-motion off).
+- [ ] Horizontal project story scrolls smoothly with wheel and touchpad (desktop `lg+`).
+- [ ] Active project index and progress rail update while scrolling horizontal chapter.
+- [ ] Mobile / tablet (`<1024px`) shows bento `ProjectShowcase` instead of horizontal pin.
 - [ ] Contact section remains reachable without animation blockers.
 
 ## Accessibility QA
-- [ ] `prefers-reduced-motion` mode shows static/fallback-friendly hero behavior.
+- [ ] `prefers-reduced-motion` shows static hero (no pin), no WebGL, bento projects.
 - [ ] Keyboard users can navigate links/buttons in hero and projects sections.
 - [ ] Color contrast remains readable over project visual overlays.
 - [ ] Decorative 3D visuals do not trap focus or require pointer interaction.
 
 ## Performance QA
-- [ ] Build succeeds with chunk split for hero 3D scene.
-- [ ] Hero fallback mode is used when WebGL support is unavailable.
-- [ ] Project visuals use lazy-loaded image resources.
-- [ ] Largest visual assets are compressed (AVIF/WebP where possible).
+- [ ] Build succeeds with chunks: `animation-vendor` (framer + gsap), `three-vendor` for hero 3D.
+- [ ] GSAP ScrollTrigger only active on `/` (killed on route change).
+- [ ] Hero fallback poster (`/assets/placeholders/hero-world.svg`) when WebGL off.
+- [ ] Project placeholders served from `public/assets/placeholders/`.
+- [ ] Syne preloaded; Instrument Sans async via Google Fonts.
 
 ## Regression QA
-- [ ] Existing navbar section links still scroll correctly.
+- [ ] Navbar chapter spy (`useChapterSpy`) highlights correct section on home.
 - [ ] Resume/LinkedIn/email actions remain functional.
-- [ ] No runtime console errors during full scroll journey.
-- [ ] Existing non-project sections render as before.
+- [ ] No runtime console errors during full scroll journey on `/`.
+- [ ] `/projects/:id` case study sections render (challenge / approach / outcome / gallery).
+- [ ] Prev/next project navigation on detail page works.
+- [ ] Non-project sections (About, Experience, Skills) render as before.

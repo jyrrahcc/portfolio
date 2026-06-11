@@ -7,6 +7,9 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { ReactNode } from "react";
 import { LenisProvider } from "@/contexts/LenisContext";
 import { MotionSystemProvider } from "@/contexts/MotionSystemContext";
+import LenisGsapBridge from "@/components/motion/LenisGsapBridge";
+import AppWithBoot from "@/components/AppWithBoot";
+import { useLenisContext } from "@/contexts/LenisContext";
 import Index from "./pages/Index";
 import ProjectDetail from "./pages/ProjectDetail";
 import NotFound from "./pages/NotFound";
@@ -26,14 +29,29 @@ const PageTransition = ({ children }: { children: ReactNode }) => (
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const { lenis } = useLenisContext();
 
   return (
     <LayoutGroup id="route-shared-elements">
-      <AnimatePresence mode="sync">
+      <AnimatePresence 
+        mode="wait"
+        onExitComplete={() => {
+          if (lenis) {
+            lenis.scrollTo(0, { immediate: true });
+          }
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }}
+      >
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<PageTransition><Index /></PageTransition>} />
-          <Route path="/projects/:projectId" element={<PageTransition><ProjectDetail /></PageTransition>} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route
+            path="/projects/:projectId"
+            element={
+              <PageTransition>
+                <ProjectDetail />
+              </PageTransition>
+            }
+          />
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
       </AnimatePresence>
@@ -43,17 +61,20 @@ const AnimatedRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <MotionSystemProvider>
-      <LenisProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
+    <AppWithBoot>
+      <MotionSystemProvider>
+        <LenisProvider>
           <BrowserRouter>
-            <AnimatedRoutes />
+            <LenisGsapBridge />
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <AnimatedRoutes />
+            </TooltipProvider>
           </BrowserRouter>
-        </TooltipProvider>
-      </LenisProvider>
-    </MotionSystemProvider>
+        </LenisProvider>
+      </MotionSystemProvider>
+    </AppWithBoot>
   </QueryClientProvider>
 );
 

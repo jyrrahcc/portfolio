@@ -1,39 +1,74 @@
 
-import React, { useEffect } from "react";
-import { toast } from "sonner";
+import React, { useEffect, lazy, Suspense } from "react";
+import { useLocation } from "react-router-dom";
+import { useLenis } from "@/hooks/useLenis";
 import EnhancedHero from "@/components/EnhancedHero";
 import Navbar from "@/components/Navbar";
 import About from "@/components/About";
 import InteractiveTimeline from "@/components/InteractiveTimeline";
 import EnhancedSkills from "@/components/EnhancedSkills";
 import ProjectShowcase from "@/components/ProjectShowcase";
+import ProjectUniverseChapter from "@/components/projects/ProjectUniverseChapter";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { usePortfolioReady } from "@/hooks/usePortfolioReady";
+import HomeScrollRefresh from "@/components/motion/HomeScrollRefresh";
 // import Achievements from "@/components/Achievements";
 // import Testimonials from "@/components/Testimonials";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import ScrollProgress from "@/components/ScrollProgress";
 import BackToTop from "@/components/BackToTop";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CustomCursor from "@/components/CustomCursor";
-import EasterEgg from "@/components/EasterEgg";
-import SoundEffects from "@/components/SoundEffects";
 import { useMotionSystem } from "@/contexts/MotionSystemContext";
-const Index = () => {
-  const { motionProfile } = useMotionSystem();
-  
-  useEffect(() => {
-    // Welcome toast
-    toast.success("Welcome to my portfolio!", {
-      description: "Feel free to explore and get in touch!",
-      duration: 5000,
-    });
+import {
+  EASTER_EGGS_ENABLED,
+} from "@/lib/feature-flags";
 
-    // Register service worker for PWA
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js')
-        .then(() => console.log('Service Worker registered'))
-        .catch((error) => console.error('Service Worker registration failed:', error));
+const EasterEgg = lazy(() => import("@/components/EasterEgg"));
+const Index = () => {
+  const { hash, state } = useLocation() as {
+    hash: string;
+    state?: { scrollTo?: string };
+  };
+  const lenis = useLenis();
+  const { motionProfile } = useMotionSystem();
+  const portfolioReady = usePortfolioReady();
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const showHorizontalProjects =
+    isDesktop &&
+    motionProfile.features.enableHorizontalStory &&
+    !motionProfile.reducedMotion;
+
+  useEffect(() => {
+    const scrollTargetId =
+      state?.scrollTo ?? (hash ? hash.replace(/^#/, "") : "");
+    if (!scrollTargetId || !lenis) return;
+    const target = document.getElementById(scrollTargetId);
+    if (!target) return;
+    const timeout = window.setTimeout(() => {
+      lenis.scrollTo(target, { offset: -80, duration: 1.2 });
+    }, 400);
+    return () => window.clearTimeout(timeout);
+  }, [hash, state?.scrollTo, lenis]);
+
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+
+    const register = () => {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .catch((error) =>
+          console.error("Service Worker registration failed:", error),
+        );
+    };
+
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(register, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
     }
+
+    const timeout = window.setTimeout(register, 2000);
+    return () => window.clearTimeout(timeout);
   }, []);
 
   return (
@@ -44,22 +79,40 @@ const Index = () => {
           Skip to main content
         </a>
         {motionProfile.features.enableAmbientEffects && <CustomCursor />}
-        {motionProfile.features.enableAmbientEffects && <EasterEgg />}
-        <ScrollProgress />
+        {EASTER_EGGS_ENABLED && motionProfile.features.enableAmbientEffects && (
+          <Suspense fallback={null}>
+            <EasterEgg />
+          </Suspense>
+        )}
+        <HomeScrollRefresh />
         <Navbar />
-        <main id="main-content">
+        <main id="main-content" className="relative">
           <EnhancedHero />
-          <About />
+          <div className="relative z-[2] bg-background">
+            <About />
           <InteractiveTimeline />
           <EnhancedSkills />
-          <ProjectShowcase />
+          {showHorizontalProjects ? (
+            portfolioReady ? (
+              <ProjectUniverseChapter />
+            ) : (
+              <section
+                id="projects"
+                className="min-h-screen bg-background"
+                aria-busy="true"
+                aria-label="Loading projects"
+              />
+            )
+          ) : (
+            <ProjectShowcase />
+          )}
           {/* <Achievements /> */}
           {/* <Testimonials /> */}
+          </div>
           <Contact />
         </main>
         <Footer />
         <BackToTop />
-        {motionProfile.features.enableSoundFx && <SoundEffects />}
       </div>
     </ErrorBoundary>
   );
