@@ -233,7 +233,7 @@ export const PROJECTS: Project[] = [
     technologies: [
       "Redis",
       "AWS SQS",
-      "Node.js",
+      "NestJS",
       "TypeScript",
       "MySQL",
       "WebSockets",
@@ -287,14 +287,14 @@ export const PROJECTS: Project[] = [
     title: "Internal Admin Platform",
     subtitle: "Full Stack Developer • Enterprise Infrastructure",
     description:
-      "Production internal administration platform for company operations, workflow automation, and system audit logging with comprehensive dashboards.",
+      "Production internal administration platform built as a full-stack Next.js application with MySQL and TypeORM, featuring workflow automation, system audit logging, and comprehensive dashboards.",
     longDescription:
-      "Designed and developed as a core operational hub, this internal platform optimizes company workflows, user access, and system management. I implemented an advanced, granular Role-Based Access Control (RBAC) system, built complex data visualization dashboards and tables in React, and designed the PostgreSQL schema optimized for high-volume analytics query speeds. I also integrated n8n automation workflows with backend event triggers, and built a comprehensive system auditing and session tracking framework to ensure operational compliance.",
+      "Designed and developed as a core operational hub, this internal platform optimizes company workflows, user access, and system management. I implemented an advanced, granular Role-Based Access Control (RBAC) system, built complex data visualization dashboards and tables in Next.js, and designed the MySQL schema using TypeORM optimized for high-volume analytics query speeds. I also integrated n8n automation workflows with backend event triggers, and built a comprehensive system auditing and session tracking framework to ensure operational compliance.",
     technologies: [
-      "React",
+      "Next.js",
       "TypeScript",
-      "Node.js",
-      "PostgreSQL",
+      "TypeORM",
+      "MySQL",
       "n8n",
       "RBAC",
       "Dashboard Analytics",
@@ -312,7 +312,7 @@ export const PROJECTS: Project[] = [
       challenge:
         "Consolidating multiple operational tools into a single portal with strict RBAC, automated approvals, and performant analytics dashboards.",
       approach:
-        "Built a React + NestJS portal utilizing granular permission scopes. Connected n8n for server-side approval loops, designed a normalized PostgreSQL database for reporting, and implemented database-level transaction logs for security auditing.",
+        "Built a full-stack Next.js portal utilizing granular permission scopes. Connected n8n for server-side approval loops, designed a normalized MySQL database using TypeORM for reporting, and implemented database-level transaction logs for security auditing.",
       outcome:
         "Delivered a centralized operational command center, improving internal administrative efficiency and securing user management operations.",
       metrics: [
