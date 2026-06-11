@@ -15,6 +15,8 @@ export interface MotionFeatureInput {
 
 export interface MotionFeatureFlags {
   enableWebGL: boolean;
+  /** Full R3F Project Universe — high tier only; medium uses lightweight CSS path */
+  enableUniverseWebGL: boolean;
   enableHorizontalStory: boolean;
   enableAmbientEffects: boolean;
   enableSoundFx: boolean;
@@ -49,6 +51,7 @@ export const getMotionFeatureFlags = ({
   if (reducedMotion) {
     return {
       enableWebGL: false,
+      enableUniverseWebGL: false,
       enableHorizontalStory: false,
       enableAmbientEffects: false,
       enableSoundFx: false,
@@ -57,6 +60,7 @@ export const getMotionFeatureFlags = ({
 
   return {
     enableWebGL: tier !== "low",
+    enableUniverseWebGL: tier === "high",
     enableHorizontalStory: tier !== "low",
     enableAmbientEffects: tier === "high",
     enableSoundFx: tier !== "low",

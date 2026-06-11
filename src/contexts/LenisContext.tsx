@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
 import Lenis from 'lenis';
+import { ScrollTrigger } from '@/lib/gsap/register';
 
 interface LenisContextType {
   lenis: Lenis | null;
@@ -33,43 +34,49 @@ export const LenisProvider = ({ children }: LenisProviderProps) => {
     });
 
     setLenis(lenisInstance);
+    document.documentElement.classList.add("lenis", "lenis-smooth");
 
-    // Handle anchor links for smooth scrolling
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const anchor = target.closest('a[href^="#"]') as HTMLAnchorElement;
-      
-      if (anchor) {
-        const href = anchor.getAttribute('href');
-        if (href && href !== '#') {
-          const targetId = href.substring(1);
-          const targetElement = document.getElementById(targetId);
-          
-          if (targetElement) {
-            e.preventDefault();
-            lenisInstance.scrollTo(targetElement, {
-              offset: -80, // Account for fixed navbar
-              duration: 1.5,
-            });
-          }
-        }
-      }
+    const scrollToHash = (hash: string, immediate = false) => {
+      const id = hash.replace(/^#/, "");
+      if (!id) return;
+      const targetElement = document.getElementById(id);
+      if (!targetElement) return;
+      lenisInstance.scrollTo(targetElement, {
+        offset: -80,
+        duration: immediate ? 0 : 1.5,
+        immediate,
+        onComplete: () => ScrollTrigger.refresh(),
+      });
     };
 
-    // RAF loop for Lenis
-    function raf(time: number) {
-      lenisInstance.raf(time);
-      requestAnimationFrame(raf);
-    }
+    // Handle in-page and /#section anchor links
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const anchor = target.closest('a[href*="#"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
 
-    requestAnimationFrame(raf);
+      const href = anchor.getAttribute("href");
+      if (!href || href === "#") return;
+
+      const hash = href.includes("#") ? `#${href.split("#")[1]}` : "";
+      if (!hash || hash === "#") return;
+
+      const targetElement = document.getElementById(hash.replace(/^#/, ""));
+      if (!targetElement) return;
+
+      e.preventDefault();
+      scrollToHash(hash);
+    };
+
+    // RAF is driven by LenisGsapBridge via gsap.ticker
 
     // Add click listener for anchor links
     document.addEventListener('click', handleAnchorClick);
 
     // Cleanup
     return () => {
-      document.removeEventListener('click', handleAnchorClick);
+      document.removeEventListener("click", handleAnchorClick);
+      document.documentElement.classList.remove("lenis", "lenis-smooth");
       lenisInstance.destroy();
       setLenis(null);
     };
